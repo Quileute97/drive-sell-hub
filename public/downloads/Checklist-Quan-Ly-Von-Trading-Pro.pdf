@@ -1,0 +1,47 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 260 >>
+stream
+BT
+/F1 20 Tf
+50 780 Td
+(CHECKLIST QUAN LY VON & GIAO DICH CTRADER PRO) Tj
+/F1 12 Tf
+0 -40 Td
+(1. Xac dinh muc rui ro toi da tren moi lenh: Khong qua 1-2% tai khoan.) Tj
+0 -25 Td
+(2. Tinh toan Lot Size chinh xac dua tren Stop Loss truoc khi vao lenh.) Tj
+0 -25 Td
+(3. Ty le Risk:Reward toi thieu 1:2 tro len.) Tj
+0 -25 Td
+(4. Gioi han Drawdown ngay: Dung giao dich neu lo 3-5% trong ngay.) Tj
+0 -25 Td
+(5. Ghi chep nhat ky giao dich day du tren cTrader History.) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000236 00000 n 
+0000000548 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+627
+%%EOF

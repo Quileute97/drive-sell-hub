@@ -30,6 +30,7 @@ import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminLoginRouteImport } from './routes/admin/login'
 import { Route as CategorySlugRouteImport } from './routes/category/$slug'
 import { Route as DanhMucSlugRouteImport } from './routes/danh-muc/$slug'
+import { Route as GoTradingToolsRouteImport } from './routes/go/trading-tools'
 import { Route as GuidesIndexRouteImport } from './routes/guides/index'
 import { Route as GuidesSlugRouteImport } from './routes/guides/$slug'
 import { Route as HuongDanIndexRouteImport } from './routes/huong-dan/index'
@@ -149,6 +150,11 @@ const DanhMucSlugRoute = DanhMucSlugRouteImport.update({
   path: '/danh-muc/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GoTradingToolsRoute = GoTradingToolsRouteImport.update({
+  id: '/go/trading-tools',
+  path: '/go/trading-tools',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GuidesIndexRoute = GuidesIndexRouteImport.update({
   id: '/guides/',
   path: '/guides/',
@@ -236,6 +242,7 @@ export interface FileRoutesByFullPath {
   '/admin/login': typeof AdminLoginRoute
   '/category/$slug': typeof CategorySlugRoute
   '/danh-muc/$slug': typeof DanhMucSlugRoute
+  '/go/trading-tools': typeof GoTradingToolsRoute
   '/guides/$slug': typeof GuidesSlugRoute
   '/huong-dan/$slug': typeof HuongDanSlugRoute
   '/nguoi-ban/$slug': typeof NguoiBanSlugRoute
@@ -272,6 +279,7 @@ export interface FileRoutesByTo {
   '/admin/login': typeof AdminLoginRoute
   '/category/$slug': typeof CategorySlugRoute
   '/danh-muc/$slug': typeof DanhMucSlugRoute
+  '/go/trading-tools': typeof GoTradingToolsRoute
   '/guides/$slug': typeof GuidesSlugRoute
   '/huong-dan/$slug': typeof HuongDanSlugRoute
   '/nguoi-ban/$slug': typeof NguoiBanSlugRoute
@@ -309,6 +317,7 @@ export interface FileRoutesById {
   '/admin/login': typeof AdminLoginRoute
   '/category/$slug': typeof CategorySlugRoute
   '/danh-muc/$slug': typeof DanhMucSlugRoute
+  '/go/trading-tools': typeof GoTradingToolsRoute
   '/guides/$slug': typeof GuidesSlugRoute
   '/huong-dan/$slug': typeof HuongDanSlugRoute
   '/nguoi-ban/$slug': typeof NguoiBanSlugRoute
@@ -347,6 +356,7 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/category/$slug'
     | '/danh-muc/$slug'
+    | '/go/trading-tools'
     | '/guides/$slug'
     | '/huong-dan/$slug'
     | '/nguoi-ban/$slug'
@@ -383,6 +393,7 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/category/$slug'
     | '/danh-muc/$slug'
+    | '/go/trading-tools'
     | '/guides/$slug'
     | '/huong-dan/$slug'
     | '/nguoi-ban/$slug'
@@ -419,6 +430,7 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/category/$slug'
     | '/danh-muc/$slug'
+    | '/go/trading-tools'
     | '/guides/$slug'
     | '/huong-dan/$slug'
     | '/nguoi-ban/$slug'
@@ -456,6 +468,7 @@ export interface RootRouteChildren {
   AdminLoginRoute: typeof AdminLoginRoute
   CategorySlugRoute: typeof CategorySlugRoute
   DanhMucSlugRoute: typeof DanhMucSlugRoute
+  GoTradingToolsRoute: typeof GoTradingToolsRoute
   GuidesSlugRoute: typeof GuidesSlugRoute
   HuongDanSlugRoute: typeof HuongDanSlugRoute
   NguoiBanSlugRoute: typeof NguoiBanSlugRoute
@@ -621,6 +634,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DanhMucSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/go/trading-tools': {
+      id: '/go/trading-tools'
+      path: '/go/trading-tools'
+      fullPath: '/go/trading-tools'
+      preLoaderRoute: typeof GoTradingToolsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/guides/': {
       id: '/guides/'
       path: '/guides'
@@ -736,6 +756,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminLoginRoute: AdminLoginRoute,
   CategorySlugRoute: CategorySlugRoute,
   DanhMucSlugRoute: DanhMucSlugRoute,
+  GoTradingToolsRoute: GoTradingToolsRoute,
   GuidesSlugRoute: GuidesSlugRoute,
   HuongDanSlugRoute: HuongDanSlugRoute,
   NguoiBanSlugRoute: NguoiBanSlugRoute,

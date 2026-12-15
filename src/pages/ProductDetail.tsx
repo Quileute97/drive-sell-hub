@@ -74,6 +74,17 @@ const sanitizeProductHtml = (html: string) => {
       .replace(/on\w+='[^']*'/gi, "");
   }
   DOMPurify.removeAllHooks();
+  // Lazy-load embeds in the description so they never block the main preview
+  DOMPurify.addHook("afterSanitizeAttributes", (node) => {
+    if ((node as Element).tagName === "IFRAME") {
+      const el = node as HTMLIFrameElement;
+      el.setAttribute("loading", "lazy");
+      el.setAttribute("referrerpolicy", "no-referrer");
+      el.removeAttribute("width");
+      el.removeAttribute("height");
+      el.removeAttribute("style");
+    }
+  });
   DOMPurify.addHook("uponSanitizeElement", (node, data) => {
     if (data.tagName === "iframe") {
       const src = (node as HTMLIFrameElement).getAttribute("src") || "";
@@ -678,22 +689,25 @@ export default function ProductDetail({
           </header>
 
           {/* Scrollable Full-Screen Reading Body */}
-          <div className="flex-1 overflow-y-auto overscroll-contain">
+          <div className="relative flex-1 overflow-y-auto overscroll-contain">
+            {/* Edge-to-edge embed filling the whole viewport below the toolbar */}
+            {previewUrl && (
+              <section
+                aria-label="Bản xem trước toàn màn hình"
+                className="relative h-full min-h-[460px] w-full bg-muted"
+              >
+                <iframe
+                  src={previewUrl}
+                  className="absolute inset-0 block h-full w-full border-0"
+                  frameBorder="0"
+                  title={`Đọc toàn màn hình ${product.title}`}
+                  sandbox="allow-same-origin allow-scripts"
+                  referrerPolicy="no-referrer"
+                  allowFullScreen
+                />
+              </section>
+            )}
             <div className="mx-auto w-full max-w-[1280px] px-3 py-4 sm:px-6 sm:py-6 space-y-6">
-              {previewUrl && (
-                <section aria-label="Bản xem trước toàn màn hình">
-                  <div className="relative h-[calc(100dvh-132px)] min-h-[460px] w-full overflow-hidden rounded-xl border border-current/15 bg-muted shadow-sm">
-                    <iframe
-                      src={previewUrl}
-                      className="h-full w-full"
-                      frameBorder="0"
-                      title={`Đọc toàn màn hình ${product.title}`}
-                      sandbox="allow-same-origin allow-scripts"
-                      allowFullScreen
-                    />
-                  </div>
-                </section>
-              )}
 
               {!previewUrl && !product.download_only_link && product.thumbnail_url && (
                 <div className="flex justify-center">
@@ -969,77 +983,48 @@ export default function ProductDetail({
               )}
             </div>
 
-            {/* Preview & Reading Mode Frame */}
+            {/* Preview & Reading Mode Frame — edge-to-edge embed, no nested frames */}
             <section
               aria-label="Xem trước tài liệu"
-              className="rounded-2xl border border-border bg-surface p-4 sm:p-5 space-y-3"
+              className="overflow-hidden rounded-2xl border border-border bg-surface"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
-                <div className="flex items-center gap-2">
-                  <FileText className="h-4 w-4 text-primary" />
-                  <span className="text-sm font-semibold text-foreground">
+              <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-2 sm:px-5">
+                <div className="flex min-w-0 items-center gap-2">
+                  <FileText className="h-4 w-4 shrink-0 text-primary" />
+                  <span className="truncate text-sm font-semibold text-foreground">
                     Xem trước tài liệu
                   </span>
                 </div>
-
-                {/* Inline Reading Mode Controls */}
-                <div className="flex flex-wrap items-center gap-1.5">
+                {previewUrl && (
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
-                    className="min-h-11 sm:h-9 px-2.5 text-xs"
-                    onClick={() => cycleFontSize("down")}
-                    disabled={readingFontSize === "sm"}
-                    title="Giảm cỡ chữ"
-                  >
-                    A-
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="min-h-11 sm:h-9 px-2.5 text-xs"
-                    onClick={() => cycleFontSize("up")}
-                    disabled={readingFontSize === "lg"}
-                    title="Tăng cỡ chữ"
-                  >
-                    A+
-                  </Button>
-                  <Button
-                    type="button"
-                    variant={readingPaper === "sepia" ? "secondary" : "outline"}
-                    size="sm"
-                    className="min-h-11 sm:h-9 px-2.5 text-xs gap-1"
-                    onClick={() =>
-                      setReadingPaper((p) => (p === "white" ? "sepia" : "white"))
-                    }
-                  >
-                    <Sun className="h-3.5 w-3.5" />
-                    <span>{readingPaper === "sepia" ? "Nền trắng" : "Giấy ngà"}</span>
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="min-h-11 sm:h-9 px-3 text-xs gap-1.5"
+                    className="min-h-11 sm:h-8 shrink-0 px-3 text-xs gap-1.5"
                     onClick={() => setReadingMode(true)}
                   >
                     <Maximize2 className="h-3.5 w-3.5" />
-                    <span>Chế độ đọc</span>
+                    <span>Toàn màn hình</span>
                   </Button>
-                </div>
+                )}
               </div>
 
-              <div className="relative h-[420px] sm:h-[520px] w-full overflow-hidden rounded-xl border border-border bg-muted">
+              <div
+                className={`relative w-full bg-muted ${previewUrl
+                    ? "h-[75dvh] min-h-[440px] max-h-[920px]"
+                    : "min-h-[240px]"
+                  }`}
+              >
                 {product.download_only_link ? (
-                  <div className="flex h-full w-full flex-col items-center justify-center p-6 text-center">
+                  <div className="flex min-h-[240px] w-full flex-col items-center justify-center p-6 text-center">
                     {product.thumbnail_url && (
                       <img
                         src={product.thumbnail_url}
-                        alt={`${product.title} - ${product.categories?.name || ""}`}
+                        alt={product.categories?.name ? `${product.title} - ${product.categories.name}` : product.title}
                         className="mb-5 max-h-48 max-w-full rounded-lg object-contain"
-                        loading="lazy"
+                        loading="eager"
+                        fetchPriority="high"
+                        decoding="async"
                       />
                     )}
                     <p className="text-base font-semibold text-foreground">
@@ -1059,10 +1044,11 @@ export default function ProductDetail({
                   !readingMode ? (
                     <iframe
                       src={previewUrl}
-                      className="h-full w-full"
+                      className="absolute inset-0 block h-full w-full border-0"
                       frameBorder="0"
                       title={`Xem trước ${product.title}`}
                       sandbox="allow-same-origin allow-scripts"
+                      referrerPolicy="no-referrer"
                       allowFullScreen
                     />
                   ) : (
@@ -1074,11 +1060,13 @@ export default function ProductDetail({
                   <img
                     src={product.thumbnail_url}
                     alt={product.title}
-                    className="h-full w-full object-contain bg-surface"
-                    loading="lazy"
+                    className="mx-auto block max-h-[560px] w-full object-contain bg-surface"
+                    loading="eager"
+                    fetchPriority="high"
+                    decoding="async"
                   />
                 ) : (
-                  <div className="flex h-full w-full flex-col items-center justify-center p-6 text-center text-muted-foreground">
+                  <div className="flex min-h-[240px] w-full flex-col items-center justify-center p-6 text-center text-muted-foreground">
                     <FileText className="mb-2 h-10 w-10 opacity-40" />
                     <p className="text-sm font-medium">
                       Chưa có bản xem trước cho tài liệu này
@@ -1088,7 +1076,7 @@ export default function ProductDetail({
               </div>
 
               {product.google_drive_link && !product.download_only_link && (
-                <p className="text-center text-xs text-muted-foreground">
+                <p className="border-t border-border px-4 py-2 text-center text-xs text-muted-foreground">
                   Đây là bản xem trước trực tuyến qua Google Drive. Mua sản phẩm để
                   mở khóa bản đầy đủ và tải về máy.
                 </p>
@@ -1097,17 +1085,54 @@ export default function ProductDetail({
 
             {/* Detailed Description + Table Of Contents (respects Reading Mode Paper & Size) */}
             <article
-              className={`rounded-2xl border p-5 sm:p-7 transition-colors ${readingPaper === "sepia"
+              className={`rounded-2xl border p-4 sm:p-6 transition-colors ${readingPaper === "sepia"
                   ? "border-[#e6dcc4] bg-[#fbf6ea] text-[#3a2f1d]"
                   : "border-border bg-surface text-foreground"
                 }`}
             >
-              <div className="max-w-[72ch]">
+              <div>
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-current/10 pb-3">
                   <h2 className="text-lg font-bold tracking-tight sm:text-xl">
                     Nội dung chi tiết tài liệu
                   </h2>
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="min-h-11 sm:h-9 px-2.5 text-xs"
+                      onClick={() => cycleFontSize("down")}
+                      disabled={readingFontSize === "sm"}
+                      title="Giảm cỡ chữ"
+                    >
+                      A-
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="min-h-11 sm:h-9 px-2.5 text-xs"
+                      onClick={() => cycleFontSize("up")}
+                      disabled={readingFontSize === "lg"}
+                      title="Tăng cỡ chữ"
+                    >
+                      A+
+                    </Button>
+                    <Button
+                      type="button"
+                      variant={readingPaper === "sepia" ? "secondary" : "outline"}
+                      size="sm"
+                      className="min-h-11 sm:h-9 px-2.5 text-xs gap-1"
+                      onClick={() =>
+                        setReadingPaper((p) => (p === "white" ? "sepia" : "white"))
+                      }
+                      title={readingPaper === "sepia" ? "Nền trắng" : "Giấy ngà"}
+                    >
+                      <Sun className="h-3.5 w-3.5" />
+                      <span className="hidden sm:inline">
+                        {readingPaper === "sepia" ? "Nền trắng" : "Giấy ngà"}
+                      </span>
+                    </Button>
                     <Button
                       type="button"
                       size="sm"

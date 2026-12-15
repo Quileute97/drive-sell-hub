@@ -110,7 +110,7 @@ const ReadOnline = () => {
         url={`${SITE_URL}/read/${slug || ""}`}
         noindex
       />
-      <header className="border-b bg-card px-4 py-3 flex items-center justify-between gap-3">
+      <header className="shrink-0 border-b bg-card px-3 py-1.5 sm:px-4 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 min-w-0">
           <Button variant="ghost" size="sm" asChild>
             <Link to={`/san-pham/${slug}`}>
@@ -149,7 +149,7 @@ const ReadOnline = () => {
           <iframe
             src={previewUrl}
             title={`Đọc trực tuyến ${title}`}
-            className="absolute inset-0 w-full h-full border-0"
+            className="absolute inset-0 block w-full h-full border-0"
             allow=""
             referrerPolicy="no-referrer"
           />

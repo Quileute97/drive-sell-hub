@@ -20,14 +20,15 @@ function escapeXml(str) {
 }
 
 const coreStaticRoutes = [
-  { path: '/', priority: '1.0', changefreq: 'daily' },
-  { path: '/nguoi-ban', priority: '0.85', changefreq: 'weekly' },
-  { path: '/huong-dan', priority: '0.85', changefreq: 'weekly' },
-  { path: '/about', priority: '0.75', changefreq: 'monthly' },
-  { path: '/how-it-works', priority: '0.75', changefreq: 'monthly' },
-  { path: '/seller-guide', priority: '0.75', changefreq: 'monthly' },
-  { path: '/privacy-policy', priority: '0.40', changefreq: 'yearly' },
-  { path: '/terms-of-service', priority: '0.40', changefreq: 'yearly' },
+  { path: '/', priority: '1.0', changefreq: 'daily', lastmod: null },
+  { path: '/nguoi-ban', priority: '0.85', changefreq: 'weekly', lastmod: null },
+  { path: '/huong-dan', priority: '0.85', changefreq: 'weekly', lastmod: '2026-09-12' },
+  { path: '/go/trading-tools', priority: '0.80', changefreq: 'monthly', lastmod: '2026-12-03' },
+  { path: '/about', priority: '0.75', changefreq: 'monthly', lastmod: '2026-09-01' },
+  { path: '/how-it-works', priority: '0.75', changefreq: 'monthly', lastmod: '2026-09-01' },
+  { path: '/seller-guide', priority: '0.75', changefreq: 'monthly', lastmod: '2026-09-01' },
+  { path: '/privacy-policy', priority: '0.40', changefreq: 'yearly', lastmod: '2026-06-01' },
+  { path: '/terms-of-service', priority: '0.40', changefreq: 'yearly', lastmod: '2026-06-01' },
 ];
 
 const popularTags = [
@@ -202,9 +203,13 @@ export async function generateFullSitemap() {
     urlEntries.push(generateUrlXml(clean, priority, changefreq, lastmod, image));
   };
 
+  const latestProductDate = products[0]
+    ? new Date(products[0].updated_at || products[0].created_at || today).toISOString().split('T')[0]
+    : today;
+
   // Add Core Static Routes (Canonical only)
   for (const r of coreStaticRoutes) {
-    pushUrl(r.path, r.priority, r.changefreq, today);
+    pushUrl(r.path, r.priority, r.changefreq, r.lastmod || latestProductDate);
   }
 
   // Add Category Routes (/danh-muc/ only)
@@ -288,7 +293,7 @@ export async function generateFullSitemap() {
       };
     }
 
-    pushUrl(`/san-pham/${prod.slug}`, priority.toFixed(2), 'weekly', lastmod, img);
+    pushUrl(`/san-pham/${encodeURIComponent(prod.slug)}`, priority.toFixed(2), 'weekly', lastmod, img);
   }
 
   const xmlContent = `<?xml version="1.0" encoding="UTF-8"?>

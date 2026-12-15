@@ -1,83 +1,66 @@
 # Robots.txt for salemylink.com
-# Salemylink - Marketplace sản phẩm Digital Việt Nam & Quốc Tế (Multilingual: VI, EN, ZH, ES)
+# Salemylink - Marketplace sản phẩm Digital Việt Nam (Ebook, Tài liệu, Khóa học)
 
 User-agent: *
 Allow: /
-Disallow: /admin/
-Disallow: /seller-dashboard/
-Disallow: /cart/
-Disallow: /orders/
-Disallow: /withdrawal/
-Disallow: /checkout/
-Disallow: /payment/
-Disallow: /auth/
-Disallow: /seller-auth/
-Disallow: /seller-signup/
-Disallow: /read/
-Disallow: /wishlist/
+Disallow: /admin
+Disallow: /seller-dashboard
+Disallow: /cart
+Disallow: /orders
+Disallow: /withdrawal
+Disallow: /checkout
+Disallow: /payment
+Disallow: /auth
+Disallow: /seller-auth
+Disallow: /seller-signup
+Disallow: /read
+Disallow: /wishlist
+Disallow: /search
+Disallow: /affiliate
+Disallow: /api/
 
-# Search Engine Crawlers (Follow explicit disallow paths)
+# Search Engine Crawlers
 User-agent: Googlebot
 Allow: /
-Disallow: /admin/
-Disallow: /seller-dashboard/
-Disallow: /cart/
-Disallow: /orders/
-Disallow: /withdrawal/
-Disallow: /checkout/
-Disallow: /payment/
-Disallow: /auth/
-Disallow: /seller-auth/
-Disallow: /seller-signup/
-Disallow: /read/
-Disallow: /wishlist/
+Disallow: /admin
+Disallow: /seller-dashboard
+Disallow: /cart
+Disallow: /orders
+Disallow: /withdrawal
+Disallow: /checkout
+Disallow: /payment
+Disallow: /auth
+Disallow: /seller-auth
+Disallow: /seller-signup
+Disallow: /read
+Disallow: /wishlist
+Disallow: /search
+Disallow: /affiliate
+Disallow: /api/
 
 User-agent: Bingbot
 Allow: /
-Disallow: /admin/
-Disallow: /seller-dashboard/
-Disallow: /cart/
-Disallow: /orders/
-Disallow: /withdrawal/
-Disallow: /checkout/
-Disallow: /payment/
-Disallow: /auth/
-Disallow: /seller-auth/
-Disallow: /seller-signup/
-Disallow: /read/
-Disallow: /wishlist/
+Disallow: /admin
+Disallow: /seller-dashboard
+Disallow: /cart
+Disallow: /orders
+Disallow: /withdrawal
+Disallow: /checkout
+Disallow: /payment
+Disallow: /auth
+Disallow: /seller-auth
+Disallow: /seller-signup
+Disallow: /read
+Disallow: /wishlist
+Disallow: /search
+Disallow: /affiliate
+Disallow: /api/
 
-User-agent: Baiduspider
+# Google AdSense Crawler
+User-agent: Mediapartners-Google
 Allow: /
-Disallow: /admin/
-Disallow: /seller-dashboard/
-Disallow: /cart/
-Disallow: /orders/
-Disallow: /withdrawal/
-Disallow: /checkout/
-Disallow: /payment/
-Disallow: /auth/
-Disallow: /seller-auth/
-Disallow: /seller-signup/
-Disallow: /read/
-Disallow: /wishlist/
 
-User-agent: YandexBot
-Allow: /
-Disallow: /admin/
-Disallow: /seller-dashboard/
-Disallow: /cart/
-Disallow: /orders/
-Disallow: /withdrawal/
-Disallow: /checkout/
-Disallow: /payment/
-Disallow: /auth/
-Disallow: /seller-auth/
-Disallow: /seller-signup/
-Disallow: /read/
-Disallow: /wishlist/
-
-# Social Media Bots
+# Social Media Bots (Allow preview cards)
 User-agent: Twitterbot
 Allow: /
 
@@ -90,67 +73,78 @@ Allow: /
 # AI Crawlers & LLMs
 User-agent: GPTBot
 Allow: /
-Disallow: /admin/
-Disallow: /seller-dashboard/
-Disallow: /cart/
-Disallow: /orders/
-Disallow: /withdrawal/
-Disallow: /checkout/
-Disallow: /payment/
-Disallow: /auth/
-Disallow: /seller-auth/
-Disallow: /seller-signup/
-Disallow: /read/
-Disallow: /wishlist/
+Disallow: /admin
+Disallow: /seller-dashboard
+Disallow: /cart
+Disallow: /orders
+Disallow: /withdrawal
+Disallow: /checkout
+Disallow: /payment
+Disallow: /auth
+Disallow: /seller-auth
+Disallow: /seller-signup
+Disallow: /read
+Disallow: /wishlist
+Disallow: /search
+Disallow: /affiliate
+Disallow: /api/
 
 User-agent: ClaudeBot
 Allow: /
-Disallow: /admin/
-Disallow: /seller-dashboard/
-Disallow: /cart/
-Disallow: /orders/
-Disallow: /withdrawal/
-Disallow: /checkout/
-Disallow: /payment/
-Disallow: /auth/
-Disallow: /seller-auth/
-Disallow: /seller-signup/
-Disallow: /read/
-Disallow: /wishlist/
+Disallow: /admin
+Disallow: /seller-dashboard
+Disallow: /cart
+Disallow: /orders
+Disallow: /withdrawal
+Disallow: /checkout
+Disallow: /payment
+Disallow: /auth
+Disallow: /seller-auth
+Disallow: /seller-signup
+Disallow: /read
+Disallow: /wishlist
+Disallow: /search
+Disallow: /affiliate
+Disallow: /api/
 
 User-agent: PerplexityBot
 Allow: /
-Disallow: /admin/
-Disallow: /seller-dashboard/
-Disallow: /cart/
-Disallow: /orders/
-Disallow: /withdrawal/
-Disallow: /checkout/
-Disallow: /payment/
-Disallow: /auth/
-Disallow: /seller-auth/
-Disallow: /seller-signup/
-Disallow: /read/
-Disallow: /wishlist/
+Disallow: /admin
+Disallow: /seller-dashboard
+Disallow: /cart
+Disallow: /orders
+Disallow: /withdrawal
+Disallow: /checkout
+Disallow: /payment
+Disallow: /auth
+Disallow: /seller-auth
+Disallow: /seller-signup
+Disallow: /read
+Disallow: /wishlist
+Disallow: /search
+Disallow: /affiliate
+Disallow: /api/
 
 User-agent: Google-Extended
 Allow: /
-Disallow: /admin/
-Disallow: /seller-dashboard/
-Disallow: /cart/
-Disallow: /orders/
-Disallow: /withdrawal/
-Disallow: /checkout/
-Disallow: /payment/
-Disallow: /auth/
-Disallow: /seller-auth/
-Disallow: /seller-signup/
-Disallow: /read/
-Disallow: /wishlist/
+Disallow: /admin
+Disallow: /seller-dashboard
+Disallow: /cart
+Disallow: /orders
+Disallow: /withdrawal
+Disallow: /checkout
+Disallow: /payment
+Disallow: /auth
+Disallow: /seller-auth
+Disallow: /seller-signup
+Disallow: /read
+Disallow: /wishlist
+Disallow: /search
+Disallow: /affiliate
+Disallow: /api/
 
 # XML Sitemaps
 Sitemap: https://salemylink.com/sitemap-index.xml
-Sitemap: https://salemylink.com/sitemap.xml
 
 # IndexNow verification
 # Key file: https://salemylink.com/04307b9c3b8f10fb48243d7ba088c9c5.txt

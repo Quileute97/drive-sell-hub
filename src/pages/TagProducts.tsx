@@ -18,7 +18,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Link, useParams } from "@/lib/router-compat";
-import { getTagSeo } from "@/data/seoOverrides";
+import { getTagSeo, hasTagOverride } from "@/data/seoOverrides";
 import { sanitizeImageArray, sanitizeImageUrl } from "@/lib/productImages";
 import { fixVietnameseEncoding } from "@/lib/vietnameseText";
 
@@ -152,6 +152,7 @@ export default function TagProducts({
         keywords={metaKeywords}
         url={canonicalUrl}
         type="website"
+        noindex={products.length === 0 && !hasTagOverride(decodedTag)}
         ogTitle={tagSeo.ogTitle}
         ogDescription={`${tagSeo.ogDescription}${
           products.length > 0 ? ` Hiện có ${products.length} sản phẩm.` : ""

@@ -45,7 +45,7 @@ export default function TradingToolsBridge() {
       <SEO 
         title="Bộ Công Cụ Giao Dịch cTrader & Checklist Quản Lý Vốn Pro | Salemylink"
         description="Nhận trọn bộ công cụ cTrader tối ưu, checklist quản lý vốn chuẩn Pro và tài liệu thực chiến độc quyền từ Salemylink. Đối tác chính thức FxPro."
-        image="/images/trading-tools-mockup.jpg"
+        image="https://salemylink.com/images/trading-tools-mockup.jpg"
         url="https://salemylink.com/go/trading-tools"
       />
 

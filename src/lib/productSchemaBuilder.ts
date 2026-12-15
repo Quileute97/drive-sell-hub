@@ -115,11 +115,12 @@ export interface BuildProductListItemOptions {
 }
 
 /**
- * Lightweight ItemList element for CollectionPage, ProfilePage, Tag pages (Option B).
- * Contains minimal Product schema without duplicate brand, shippingDetails, or returnPolicy.
+ * Lightweight ItemList element for CollectionPage, ProfilePage, Tag pages.
+ * Follows Google's Carousel / ItemList summary pattern (position + url + name + image)
+ * to avoid triggering GSC Product Merchant Listing warnings on collection pages.
  */
 export function buildProductListItem(options: BuildProductListItemOptions) {
-  const path = `/san-pham/${options.slug}`;
+  const path = `/san-pham/${encodeURIComponent(options.slug)}`;
   const images = resolveAllProductImages({
     thumbnail_url: options.thumbnail_url,
     images: options.images,
@@ -127,24 +128,13 @@ export function buildProductListItem(options: BuildProductListItemOptions) {
   });
 
   const normName = normalizeProductName(options.name, options.categoryName);
-  const normDesc = cleanSchemaDescription(options.description, options.name, options.categoryName);
 
   return {
     "@type": "ListItem",
     position: options.position,
-    item: {
-      "@type": "Product",
-      "@id": `${SITE_URL}${path}#product`,
-      name: normName,
-      description: normDesc,
-      url: `${SITE_URL}${path}`,
-      image: images,
-      offers: {
-        "@type": "Offer",
-        price: String(Number(options.price) || 0),
-        priceCurrency: "VND",
-      },
-    },
+    name: normName,
+    url: `${SITE_URL}${path}`,
+    ...(images[0] ? { image: images[0] } : {}),
   };
 }
 
@@ -207,6 +197,22 @@ export function buildProductSchema(options: BuildProductSchemaOptions) {
     (rawRatingCount > 0 || hasReviewsList) &&
     (rawRatingValue > 0 || (hasReviewsList && options.reviews!.some((r) => Number(r.rating) > 0)));
 
+  const additionalProperties: Array<Record<string, string>> = [];
+  if (options.fileFormat) {
+    additionalProperties.push({
+      "@type": "PropertyValue",
+      name: "Định dạng file",
+      value: options.fileFormat,
+    });
+  }
+  if (options.fileSize) {
+    additionalProperties.push({
+      "@type": "PropertyValue",
+      name: "Dung lượng",
+      value: options.fileSize,
+    });
+  }
+
   const productNode: Record<string, unknown> = {
     "@type": "Product",
     "@id": `${SITE_URL}${path}#product`,
@@ -217,7 +223,7 @@ export function buildProductSchema(options: BuildProductSchemaOptions) {
     mpn: productSku,
     image: productImages,
     ...(options.categoryName ? { category: options.categoryName } : {}),
-    ...(options.fileFormat ? { encodingFormat: options.fileFormat } : {}),
+    ...(additionalProperties.length > 0 ? { additionalProperty: additionalProperties } : {}),
     brand: {
       "@type": "Brand",
       name: sellerName || "Salemylink",
@@ -277,9 +283,6 @@ export function buildProductSchema(options: BuildProductSchemaOptions) {
         "@type": "MerchantReturnPolicy",
         applicableCountry: "VN",
         returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted",
-        merchantReturnDays: 0,
-        returnMethod: "https://schema.org/ReturnNotPermitted",
-        returnFees: "https://schema.org/ReturnFeesCustomerResponsibility",
       },
     },
   };

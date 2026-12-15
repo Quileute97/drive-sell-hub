@@ -141,6 +141,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
       },
       { name: "theme-color", content: "#06317a" },
+      { name: "google-adsense-account", content: "ca-pub-7347008033628572" },
       { name: "format-detection", content: "telephone=no" },
       { name: "geo.region", content: "VN" },
       { name: "geo.placename", content: "Vietnam" },
@@ -150,11 +151,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "preconnect", href: "https://dfalphamyvdfewixrnju.supabase.co" },
+      { rel: "preconnect", href: "https://lh3.googleusercontent.com", crossOrigin: "anonymous" },
       { rel: "preconnect", href: "https://drive.google.com" },
       { rel: "dns-prefetch", href: "https://drive.google.com" },
       { rel: "dns-prefetch", href: "https://lh3.googleusercontent.com" },
       { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+      { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+      { rel: "icon", type: "image/png", sizes: "32x32", href: "/favicon-32x32.png" },
+      { rel: "icon", type: "image/png", sizes: "16x16", href: "/favicon-16x16.png" },
       { rel: "icon", href: "/favicon.ico" },
     ],
     scripts: [

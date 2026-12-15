@@ -110,6 +110,12 @@ export const SEO = ({
   const twitterTitle = twTitle || socialTitle;
   const twitterDescription = clamp(twDescription || ogDescription || description);
 
+  const absoluteImage = image
+    ? image.startsWith('http://') || image.startsWith('https://')
+      ? image
+      : `${SITE_URL}${image.startsWith('/') ? '' : '/'}${image}`
+    : `${SITE_URL}/og-image.png`;
+
   const structuredDataJson = structuredData ? JSON.stringify(structuredData) : undefined;
 
   useEffect(() => {
@@ -132,7 +138,7 @@ export const SEO = ({
       { kind: 'meta-property', key: 'og:url', content: canonicalUrl },
       { kind: 'meta-property', key: 'og:title', content: socialTitle },
       { kind: 'meta-property', key: 'og:description', content: socialDescription },
-      { kind: 'meta-property', key: 'og:image', content: image },
+      { kind: 'meta-property', key: 'og:image', content: absoluteImage },
       { kind: 'meta-property', key: 'og:image:width', content: '1200' },
       { kind: 'meta-property', key: 'og:image:height', content: '630' },
       { kind: 'meta-property', key: 'og:image:alt', content: title },
@@ -142,7 +148,7 @@ export const SEO = ({
       { kind: 'meta-name', key: 'twitter:url', content: canonicalUrl },
       { kind: 'meta-name', key: 'twitter:title', content: twitterTitle },
       { kind: 'meta-name', key: 'twitter:description', content: twitterDescription },
-      { kind: 'meta-name', key: 'twitter:image', content: image },
+      { kind: 'meta-name', key: 'twitter:image', content: absoluteImage },
       { kind: 'meta-name', key: 'twitter:image:alt', content: title },
       { kind: 'meta-name', key: 'twitter:site', content: '@salemylink' },
       { kind: 'meta-name', key: 'twitter:creator', content: '@salemylink' },
@@ -180,6 +186,16 @@ export const SEO = ({
       upsertLink('alternate', canonicalUrl, 'vi');
       upsertLink('alternate', canonicalUrl, 'vi-VN');
       upsertLink('alternate', canonicalUrl, 'x-default');
+    } else {
+      document.head
+        .querySelectorAll('link[rel="canonical"], link[rel="alternate"][hreflang]')
+        .forEach((el) => el.remove());
+      if (structuredData === undefined) {
+        const staleLd = document.head.querySelector<HTMLScriptElement>(
+          `#page-structured-data, script[type="application/ld+json"][${SEO_ATTR}]`
+        );
+        if (staleLd) staleLd.remove();
+      }
     }
 
     // Structured data (JSON-LD)
@@ -212,7 +228,7 @@ export const SEO = ({
     cleanPath,
     noindex,
     type,
-    image,
+    absoluteImage,
     title,
     socialTitle,
     socialDescription,

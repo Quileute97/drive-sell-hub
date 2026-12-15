@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, isRedirect, redirect } from "@tanstack/react-router";
 import SellerProfile from "@/pages/SellerProfile";
 import { buildHead, SITE_URL } from "@/lib/seoHead";
 import { fetchSellerBySlugOrId, getSellerSlug } from "@/lib/sellerUtils";
@@ -11,6 +11,18 @@ export const Route = createFileRoute("/nguoi-ban/$slug")({
     try {
       const seller = await fetchSellerBySlugOrId(params.slug);
       if (!seller) return { seller: null, products: [] };
+
+      const canonicalSlug = getSellerSlug({
+        full_name: seller.full_name ? fixVietnameseEncoding(seller.full_name) : null,
+        user_id: seller.user_id,
+      });
+      if (canonicalSlug && canonicalSlug !== params.slug) {
+        throw redirect({
+          to: "/nguoi-ban/$slug",
+          params: { slug: canonicalSlug },
+          statusCode: 301,
+        });
+      }
 
       const { data: products } = await supabase
         .from("products")
@@ -31,7 +43,8 @@ export const Route = createFileRoute("/nguoi-ban/$slug")({
         seller,
         products: products || [],
       };
-    } catch {
+    } catch (err) {
+      if (isRedirect(err)) throw err;
       return { seller: null, products: [] };
     }
   },

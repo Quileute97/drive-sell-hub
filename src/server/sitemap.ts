@@ -17,14 +17,15 @@ const DEFAULT_SUPABASE_ANON_KEY =
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRmYWxwaGFteXZkZmV3aXhybmp1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTYwMzUwODksImV4cCI6MjA3MTYxMTA4OX0.1Jq2r7Y57ZgeeHcbEwpRQI_5pwAkBl3CPpinHgL__e0";
 
 const STATIC_PUBLIC_ROUTES = [
-  { path: "/", priority: "1.0", changefreq: "daily" },
-  { path: "/nguoi-ban", priority: "0.85", changefreq: "weekly" },
-  { path: "/huong-dan", priority: "0.85", changefreq: "weekly" },
-  { path: "/about", priority: "0.75", changefreq: "monthly" },
-  { path: "/how-it-works", priority: "0.75", changefreq: "monthly" },
-  { path: "/seller-guide", priority: "0.75", changefreq: "monthly" },
-  { path: "/privacy-policy", priority: "0.40", changefreq: "yearly" },
-  { path: "/terms-of-service", priority: "0.40", changefreq: "yearly" },
+  { path: "/", priority: "1.0", changefreq: "daily", lastmod: null },
+  { path: "/nguoi-ban", priority: "0.85", changefreq: "weekly", lastmod: null },
+  { path: "/huong-dan", priority: "0.85", changefreq: "weekly", lastmod: "2026-09-12" },
+  { path: "/go/trading-tools", priority: "0.80", changefreq: "monthly", lastmod: "2026-12-03" },
+  { path: "/about", priority: "0.75", changefreq: "monthly", lastmod: "2026-09-01" },
+  { path: "/how-it-works", priority: "0.75", changefreq: "monthly", lastmod: "2026-09-01" },
+  { path: "/seller-guide", priority: "0.75", changefreq: "monthly", lastmod: "2026-09-01" },
+  { path: "/privacy-policy", priority: "0.40", changefreq: "yearly", lastmod: "2026-06-01" },
+  { path: "/terms-of-service", priority: "0.40", changefreq: "yearly", lastmod: "2026-06-01" },
 ] as const;
 
 function escapeXml(str: string | null | undefined): string {
@@ -255,9 +256,13 @@ export async function buildDynamicSitemapXml(env?: EnvLike): Promise<string | nu
     urlEntries.push(buildUrlEntry(clean, priority, changefreq, lastmod, image));
   };
 
+  const latestProductDate = products[0]
+    ? toIsoDate(products[0].updated_at || products[0].created_at, today)
+    : today;
+
   // 1. Public indexable static routes
   for (const r of STATIC_PUBLIC_ROUTES) {
-    pushUnique(r.path, r.priority, r.changefreq, today);
+    pushUnique(r.path, r.priority, r.changefreq, r.lastmod || latestProductDate);
   }
 
   // 2. Active categories
@@ -330,7 +335,7 @@ export async function buildDynamicSitemapXml(env?: EnvLike): Promise<string | nu
         }
       : null;
 
-    pushUnique(`/san-pham/${prod.slug}`, priority, "weekly", lastmod, img);
+    pushUnique(`/san-pham/${encodeURIComponent(prod.slug)}`, priority, "weekly", lastmod, img);
   }
 
   return `<?xml version="1.0" encoding="UTF-8"?>

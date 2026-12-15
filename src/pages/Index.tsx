@@ -7,6 +7,7 @@ import { Features } from "@/components/Features";
 import { Categories } from "@/components/Categories";
 import { PopularTags } from "@/components/PopularTags";
 import { TrustSignals, type Testimonial, type TrustStats } from "@/components/TrustSignals";
+import { HomeFAQ } from "@/components/HomeFAQ";
 import type { ProductCardData } from "@/components/ProductCard";
 import type { SellerCardData } from "@/components/SellerCard";
 
@@ -54,6 +55,7 @@ const Index = ({
           initialStats={initialTrustStats}
           initialTestimonials={initialTestimonials}
         />
+        <HomeFAQ />
       </main>
       <Footer initialCategories={initialCategories} />
     </div>

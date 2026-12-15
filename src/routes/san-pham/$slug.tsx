@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, isRedirect, redirect } from "@tanstack/react-router";
 import ProductDetail from "@/pages/ProductDetail";
 import { supabase } from "@/integrations/supabase/client";
 import { buildHead, SITE_URL } from "@/lib/seoHead";
@@ -26,6 +26,15 @@ export const Route = createFileRoute("/san-pham/$slug")({
         : await query.eq("slug", slug).maybeSingle();
 
       if (!data) return null;
+
+      // 301 redirect UUID or non-canonical slug to canonical product URL
+      if (data.slug && data.slug !== slug && data.status === "active") {
+        throw redirect({
+          to: "/san-pham/$slug",
+          params: { slug: data.slug },
+          statusCode: 301,
+        });
+      }
 
       const seller = (data as any).profiles;
       const category = (data as any).categories;
@@ -75,7 +84,8 @@ export const Route = createFileRoute("/san-pham/$slug")({
         createdAt: data.created_at,
         updatedAt: data.updated_at,
       };
-    } catch {
+    } catch (err) {
+      if (isRedirect(err)) throw err;
       return null;
     }
   },

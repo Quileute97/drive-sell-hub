@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Mail, Phone, MapPin, ExternalLink } from "lucide-react";
+import { Mail, MapPin, ExternalLink } from "lucide-react";
 import { TelegramIcon } from "@/components/icons/TelegramIcon";
 import { supabase } from "@/integrations/supabase/client";
 import { Link } from "@/lib/router-compat";
@@ -169,11 +169,9 @@ export const Footer = ({
                 </a>
                 <div className="flex items-center gap-2.5">
                   <Mail className="h-4 w-4 text-primary shrink-0" />
-                  <span className="text-muted-foreground">support@salemylink.com</span>
-                </div>
-                <div className="flex items-center gap-2.5">
-                  <Phone className="h-4 w-4 text-primary shrink-0" />
-                  <span className="text-muted-foreground">1900-xxxx</span>
+                  <a href="mailto:support@salemylink.com" className="text-muted-foreground hover:text-primary transition-colors">
+                    support@salemylink.com
+                  </a>
                 </div>
                 <div className="flex items-center gap-2.5">
                   <MapPin className="h-4 w-4 text-primary shrink-0" />

@@ -69,7 +69,7 @@ export default function GuideDetail() {
         keywords={guide.keywords}
         url={url}
         type="article"
-        publishedTime={`${guide.updatedAt}T00:00:00+07:00`}
+        publishedTime={`${guide.createdAt || guide.updatedAt}T00:00:00+07:00`}
         modifiedTime={`${guide.updatedAt}T00:00:00+07:00`}
       />
       <Header />

@@ -107,11 +107,24 @@ export const Route = createFileRoute("/san-pham/$slug")({
         ? "Miễn phí"
         : new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(loaderData.price);
 
-    // Unique Title for every product
+    // Unique Title for every product (SERP-friendly length; full title preserved in ogTitle)
     const customTitle = loaderData.metaTitle;
-    const title = customTitle && customTitle.length >= 15
+    const rawFullTitle = customTitle && customTitle.length >= 15
       ? (customTitle.includes("Salemylink") ? customTitle : `${customTitle} | Salemylink`)
       : `${loaderData.name} - ${formattedPrice} | Salemylink`;
+
+    const clampTitleForSerp = (raw: string): string => {
+      if (raw.length <= 68) return raw;
+      const suffix = " | Salemylink";
+      const base = raw.endsWith(suffix) ? raw.slice(0, -suffix.length) : raw;
+      const maxBase = 68 - suffix.length;
+      if (base.length <= maxBase) return `${base}${suffix}`;
+      const cut = base.slice(0, maxBase - 1);
+      const lastSpace = cut.lastIndexOf(" ");
+      const trimmed = lastSpace > Math.floor(maxBase * 0.6) ? cut.slice(0, lastSpace) : cut;
+      return `${trimmed.replace(/[-–—,:;\s]+$/, "")}…${suffix}`;
+    };
+    const title = clampTitleForSerp(rawFullTitle);
 
     // Unique Meta Description for every product
     const categoryInfo = loaderData.categoryName ? ` (${loaderData.categoryName})` : "";
@@ -176,6 +189,7 @@ export const Route = createFileRoute("/san-pham/$slug")({
       reviews: loaderData.reviews,
       fileFormat: loaderData.fileFormat,
       fileSize: loaderData.fileSize,
+      tags: Array.isArray(loaderData.tags) ? loaderData.tags : null,
       createdAt: loaderData.createdAt,
       updatedAt: loaderData.updatedAt,
     });
@@ -252,12 +266,17 @@ export const Route = createFileRoute("/san-pham/$slug")({
 
     return buildHead({
       title,
+      ogTitle: rawFullTitle,
+      twTitle: rawFullTitle,
       description: desc,
       path,
       type: "product",
       image: finalImage,
       price: loaderData.price,
       currency: "VND",
+      publishedTime: validFrom,
+      modifiedTime: modifiedIso,
+      author: loaderData.sellerName || undefined,
       keywords: Array.isArray(loaderData.tags) && loaderData.tags.length > 0 ? loaderData.tags : undefined,
       structuredData: {
         "@context": "https://schema.org",

@@ -84,9 +84,16 @@ function applyCacheHeaders(request: Request, res: Response): Response {
     if (!newHeaders.has("X-Robots-Tag")) {
       newHeaders.set("X-Robots-Tag", "noindex, nofollow");
     }
-  } else if (!newHeaders.has("Cache-Control")) {
-    // Cache public HTML for 1 hour locally, 24 hours at Cloudflare Edge CDN
-    newHeaders.set("Cache-Control", "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800");
+  } else {
+    if (!newHeaders.has("Cache-Control")) {
+      // Cache public HTML for 1 hour locally, 24 hours at Cloudflare Edge CDN
+      newHeaders.set("Cache-Control", "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800");
+    }
+    const contentType = newHeaders.get("content-type") ?? "";
+    if (contentType.includes("text/html") && !newHeaders.has("Link")) {
+      const cleanPath = url.pathname === "/" ? "/" : url.pathname.replace(/\/+$/, "");
+      newHeaders.set("Link", `<https://salemylink.com${cleanPath}>; rel="canonical"`);
+    }
   }
 
   return new Response(res.body, {
@@ -105,6 +112,26 @@ export default {
       if (url.pathname === "/api/gemini-seo") {
         const apiRes = await handleGeminiSeoRequest(request, env);
         return applySecurityHeaders(apiRes);
+      }
+
+      // 301 redirect trailing slashes (except root "/" and /api/*) to canonical non-trailing URL
+      if (
+        (request.method === "GET" || request.method === "HEAD") &&
+        url.pathname.length > 1 &&
+        url.pathname.endsWith("/") &&
+        !url.pathname.startsWith("/api/")
+      ) {
+        const canonicalUrl = new URL(request.url);
+        canonicalUrl.pathname = url.pathname.replace(/\/+$/, "");
+        return applySecurityHeaders(
+          new Response(null, {
+            status: 301,
+            headers: {
+              Location: canonicalUrl.toString(),
+              "Cache-Control": "public, max-age=86400",
+            },
+          }),
+        );
       }
 
       // Explicit handler for sitemap-index.xml to prevent 500/404 SSR errors

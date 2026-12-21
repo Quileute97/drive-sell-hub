@@ -14,6 +14,7 @@ export interface SellerCardData {
   is_verified?: boolean | null;
   productsCount: number;
   avgRating?: number;
+  topTags?: string[];
 }
 
 function getInitials(name: string | null): string {
@@ -77,6 +78,20 @@ export function SellerCard({
           </p>
         </div>
       </Link>
+
+      {seller.topTags && seller.topTags.length > 0 && (
+        <div className="flex flex-wrap gap-1.5">
+          {seller.topTags.slice(0, 4).map((tag) => (
+            <Link
+              key={tag}
+              to={`${sellerHref}?tag=${encodeURIComponent(tag)}`}
+              className="inline-flex items-center rounded-full border border-border bg-muted/40 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:bg-button-hover hover:text-primary"
+            >
+              #{tag}
+            </Link>
+          ))}
+        </div>
+      )}
 
       <div className="flex items-center justify-between gap-2 border-t border-border pt-2.5">
         <span className="whitespace-nowrap text-xs text-muted-foreground tabular-nums">

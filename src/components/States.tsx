@@ -38,7 +38,7 @@ export const ProductGridSkeleton = ({
 }) => (
   <div
     aria-hidden="true"
-    className={cn("grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 lg:gap-5", className)}
+    className={cn("grid grid-cols-2 gap-2.5 sm:gap-3.5 md:grid-cols-3 xl:grid-cols-4 lg:gap-4", className)}
   >
     {Array.from({ length: count }).map((_, i) => (
       <ProductCardSkeleton key={i} />

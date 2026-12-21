@@ -485,7 +485,7 @@ export default function Category({
               />
             ) : (
               <section aria-label={`Danh sách sản phẩm ${category.name}`} className="space-y-5">
-                <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 lg:gap-5">
+                <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 md:grid-cols-3 lg:gap-4">
                   {products.map((product, index) => (
                     <ProductCard
                       key={product.id}

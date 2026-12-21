@@ -63,13 +63,13 @@ export const ProductList = ({
             .select(CLIENT_PRODUCT_SELECT)
             .eq("status", "active")
             .order("created_at", { ascending: false })
-            .limit(6),
+            .limit(8),
           supabase
             .from("products")
             .select(CLIENT_PRODUCT_SELECT)
             .eq("status", "active")
             .order("download_count", { ascending: false })
-            .limit(6),
+            .limit(8),
           supabase
             .from("products")
             .select(
@@ -162,10 +162,10 @@ export const ProductList = ({
   }, [initialProducts, initialHotProducts, initialTopSellers]);
 
   return (
-    <div className="mx-auto max-w-[1280px] space-y-8 px-4 py-6 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-[1360px] space-y-7 px-3 py-4 sm:px-6 sm:py-5 lg:px-8">
       {/* 1. SẢN PHẨM MỚI */}
       <section aria-labelledby="latest-products-heading">
-        <div className="mb-4 flex items-end justify-between gap-4">
+        <div className="mb-3 flex items-end justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
               <Sparkles className="h-3.5 w-3.5 text-accent" />
@@ -173,14 +173,14 @@ export const ProductList = ({
             </div>
             <h2
               id="latest-products-heading"
-              className="mt-0.5 text-xl font-bold tracking-tight text-balance text-foreground sm:text-2xl"
+              className="mt-0.5 text-lg font-bold tracking-tight text-balance text-foreground sm:text-2xl"
             >
               Sản phẩm mới
             </h2>
           </div>
           <Link
             to="/search?sort=newest"
-            className="inline-flex min-h-10 items-center gap-1 text-sm font-medium text-primary hover:underline whitespace-nowrap"
+            className="inline-flex min-h-10 items-center gap-1 text-xs sm:text-sm font-medium text-primary hover:underline whitespace-nowrap"
           >
             <span>Xem tất cả</span>
             <ArrowRight className="h-4 w-4" />
@@ -188,16 +188,16 @@ export const ProductList = ({
         </div>
 
         {loading ? (
-          <ProductGridSkeleton count={6} />
+          <ProductGridSkeleton count={8} />
         ) : latestProducts.length === 0 ? (
           <EmptyState title="Chưa có sản phẩm mới nào" />
         ) : (
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 lg:gap-5">
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 md:grid-cols-3 xl:grid-cols-4 lg:gap-4">
             {latestProducts.map((product, index) => (
               <ProductCard
                 key={product.id}
                 product={product}
-                loading={index < 3 ? "eager" : "lazy"}
+                loading={index < 4 ? "eager" : "lazy"}
                 fetchPriority={index < 2 ? "high" : "auto"}
               />
             ))}
@@ -208,7 +208,7 @@ export const ProductList = ({
       {/* 2. HOT TUẦN NÀY */}
       {(loading || hotProducts.length > 0) && (
         <section aria-labelledby="hot-products-heading">
-          <div className="mb-4 flex items-end justify-between gap-4">
+          <div className="mb-3 flex items-end justify-between gap-4">
             <div>
               <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-accent">
                 <Flame className="h-3.5 w-3.5" />
@@ -216,14 +216,14 @@ export const ProductList = ({
               </div>
               <h2
                 id="hot-products-heading"
-                className="mt-0.5 text-xl font-bold tracking-tight text-balance text-foreground sm:text-2xl"
+                className="mt-0.5 text-lg font-bold tracking-tight text-balance text-foreground sm:text-2xl"
               >
                 Hot tuần này
               </h2>
             </div>
             <Link
               to="/search?sort=popular"
-              className="inline-flex min-h-10 items-center gap-1 text-sm font-medium text-primary hover:underline whitespace-nowrap"
+              className="inline-flex min-h-10 items-center gap-1 text-xs sm:text-sm font-medium text-primary hover:underline whitespace-nowrap"
             >
               <span>Xem bảng xếp hạng</span>
               <ArrowRight className="h-4 w-4" />
@@ -231,9 +231,9 @@ export const ProductList = ({
           </div>
 
           {loading ? (
-            <ProductGridSkeleton count={6} />
+            <ProductGridSkeleton count={8} />
           ) : (
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 lg:gap-5">
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 md:grid-cols-3 xl:grid-cols-4 lg:gap-4">
               {hotProducts.map((product, index) => (
                 <ProductCard
                   key={product.id}

@@ -10,7 +10,7 @@ export const Route = createFileRoute("/nguoi-ban/")({
       const { data: activeProducts } = await supabase
         .from("products")
         .select(
-          "seller_id, rating_average, rating_count, profiles!products_seller_id_fkey(user_id, full_name, avatar_url, created_at, is_verified, total_sales)"
+          "seller_id, tags, rating_average, rating_count, profiles!products_seller_id_fkey(user_id, full_name, avatar_url, created_at, is_verified, total_sales)"
         )
         .eq("status", "active")
         .limit(1000);
@@ -27,6 +27,7 @@ export const Route = createFileRoute("/nguoi-ban/")({
           weightedRatingSum: number;
           reviewsCount: number;
           total_sales: number | null;
+          tagCounts: Map<string, { label: string; count: number }>;
         }
       >();
 
@@ -44,8 +45,24 @@ export const Route = createFileRoute("/nguoi-ban/")({
           productsCount: 0,
           weightedRatingSum: 0,
           reviewsCount: 0,
+          tagCounts: new Map<string, { label: string; count: number }>(),
         };
         entry.productsCount += 1;
+        const rawTags = (row as any).tags;
+        if (Array.isArray(rawTags)) {
+          const seen = new Set<string>();
+          for (const rawTag of rawTags) {
+            if (typeof rawTag !== "string") continue;
+            const cleaned = rawTag.trim();
+            if (!cleaned) continue;
+            const key = cleaned.toLowerCase();
+            if (seen.has(key)) continue;
+            seen.add(key);
+            const existing = entry.tagCounts.get(key);
+            if (existing) existing.count += 1;
+            else entry.tagCounts.set(key, { label: cleaned, count: 1 });
+          }
+        }
         const rc = Number((row as any).rating_count) || 0;
         const ra = Number((row as any).rating_average) || 0;
         if (rc > 0 && ra > 0) {
@@ -65,6 +82,10 @@ export const Route = createFileRoute("/nguoi-ban/")({
           productsCount: s.productsCount,
           avgRating:
             s.reviewsCount > 0 ? s.weightedRatingSum / s.reviewsCount : 0,
+          topTags: Array.from(s.tagCounts.values())
+            .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, "vi"))
+            .slice(0, 4)
+            .map((t) => t.label),
           _score:
             (s.is_verified ? 50 : 0) +
             s.reviewsCount * 20 +

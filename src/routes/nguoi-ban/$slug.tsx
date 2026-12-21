@@ -37,7 +37,7 @@ export const Route = createFileRoute("/nguoi-ban/$slug")({
         .eq("seller_id", seller.user_id)
         .eq("status", "active")
         .order("download_count", { ascending: false })
-        .limit(48);
+        .limit(500);
 
       return {
         seller,
@@ -64,6 +64,43 @@ export const Route = createFileRoute("/nguoi-ban/$slug")({
     const path = `/nguoi-ban/${canonicalSlug}`;
     const products = loaderData?.products || [];
 
+    // Aggregate top store tags for unique per-store SEO metadata & Person.knowsAbout
+    const tagCounts = new Map<string, { label: string; count: number }>();
+    let totalDownloads = 0;
+    for (const p of products) {
+      totalDownloads += Number((p as any).download_count) || 0;
+      const rawTags = (p as any).tags;
+      if (Array.isArray(rawTags)) {
+        const seen = new Set<string>();
+        for (const t of rawTags) {
+          if (typeof t !== "string") continue;
+          const cleaned = t.trim();
+          if (!cleaned) continue;
+          const key = cleaned.toLowerCase();
+          if (seen.has(key)) continue;
+          seen.add(key);
+          const existing = tagCounts.get(key);
+          if (existing) existing.count += 1;
+          else tagCounts.set(key, { label: cleaned, count: 1 });
+        }
+      }
+    }
+    const topStoreTags = Array.from(tagCounts.values())
+      .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, "vi"))
+      .slice(0, 8)
+      .map((t) => t.label);
+
+    const tagSummary =
+      topStoreTags.length > 0
+        ? ` về ${topStoreTags.slice(0, 4).map((t) => `#${t}`).join(", ")}`
+        : "";
+    const downloadSummary =
+      totalDownloads > 0 ? ` (${totalDownloads.toLocaleString("vi-VN")} lượt tải)` : "";
+    const storeDescription =
+      products.length > 0
+        ? `Khám phá ${products.length} tài liệu số của ${sellerName}${tagSummary}${downloadSummary}. Tải ngay qua Google Drive trên Salemylink.`
+        : `Khám phá các sản phẩm digital, ebook, tài liệu học tập từ ${sellerName} trên Salemylink. Tải ngay sau khi thanh toán.`;
+
     const breadcrumb = {
       "@type": "BreadcrumbList",
       "@id": `${SITE_URL}${path}#breadcrumb`,
@@ -78,7 +115,7 @@ export const Route = createFileRoute("/nguoi-ban/$slug")({
       "@type": "ProfilePage",
       "@id": `${SITE_URL}${path}#profile`,
       name: `${sellerName} – Gian hàng người bán trên Salemylink`,
-      description: `Khám phá các sản phẩm digital chất lượng cao từ ${sellerName}. Mua tài liệu, ebook, khóa học uy tín giao nhanh qua Google Drive.`,
+      description: storeDescription,
       url: `${SITE_URL}${path}`,
       inLanguage: "vi-VN",
       isPartOf: {
@@ -91,6 +128,7 @@ export const Route = createFileRoute("/nguoi-ban/$slug")({
         name: sellerName,
         url: `${SITE_URL}${path}`,
         ...(seller?.avatar_url ? { image: seller.avatar_url } : {}),
+        ...(topStoreTags.length > 0 ? { knowsAbout: topStoreTags } : {}),
         worksFor: {
           "@type": "Organization",
           "@id": `${SITE_URL}/#organization`,
@@ -107,8 +145,8 @@ export const Route = createFileRoute("/nguoi-ban/$slug")({
         "@type": "ItemList",
         "@id": `${SITE_URL}${path}#products`,
         name: `Top sản phẩm nổi bật của ${sellerName}`,
-        numberOfItems: products.length,
-        itemListElement: products.map((p, i) =>
+        numberOfItems: Math.min(products.length, 48),
+        itemListElement: products.slice(0, 48).map((p, i) =>
           buildProductListItem({
             position: i + 1,
             name: p.title,
@@ -124,11 +162,18 @@ export const Route = createFileRoute("/nguoi-ban/$slug")({
     }
 
     return buildHead({
-      title: `${sellerName} – Gian hàng người bán`,
-      description: `Khám phá các sản phẩm digital, ebook, tài liệu học tập từ ${sellerName} trên Salemylink. Tải ngay sau khi thanh toán.`,
+      title: `${sellerName} – Gian hàng tài liệu số`,
+      description: storeDescription,
       path,
       image: seller?.avatar_url || undefined,
-      keywords: `${sellerName}, gian hàng người bán, tài liệu số, ebook, salemylink`,
+      keywords: [
+        sellerName,
+        ...topStoreTags,
+        "gian hàng người bán",
+        "tài liệu số",
+        "ebook",
+        "salemylink",
+      ],
       structuredData,
     });
   },

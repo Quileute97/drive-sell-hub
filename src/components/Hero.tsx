@@ -73,46 +73,46 @@ export const Hero = ({
 
   return (
     <section
-      className="mx-auto max-w-[1280px] px-4 pt-5 pb-3 sm:px-6 lg:px-8"
+      className="mx-auto max-w-[1360px] px-3 pt-3 pb-1 sm:px-6 sm:pt-4 lg:px-8"
       aria-label="Giới thiệu Salemylink"
     >
-      <div className="rounded-2xl border border-border bg-surface p-5 sm:p-7 lg:p-8">
-        <div className="grid gap-6 lg:grid-cols-12 lg:items-center">
+      <div className="rounded-2xl border border-border bg-surface p-3.5 sm:p-5 lg:p-6">
+        <div className="grid gap-4 lg:grid-cols-12 lg:items-center">
           {/* Left Copy & Actions */}
-          <div className="lg:col-span-7 space-y-4">
-            <div className="inline-flex items-center gap-2 rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-primary">
-              <Zap className="h-3.5 w-3.5 shrink-0 text-accent" />
+          <div className="lg:col-span-7 space-y-2.5 sm:space-y-3">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-2.5 py-0.5 text-[11px] sm:text-xs font-semibold text-primary">
+              <Zap className="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0 text-accent" />
               <span className="text-balance">Marketplace tài liệu số qua Google Drive</span>
             </div>
 
-            <h1 className="text-2xl font-bold tracking-tight text-balance text-foreground sm:text-3xl lg:text-[34px] lg:leading-[1.2]">
+            <h1 className="text-lg font-bold tracking-tight text-balance text-foreground sm:text-2xl lg:text-[28px] lg:leading-[1.2]">
               Tìm kiếm &amp; đọc tài liệu số, ebook,{" "}
               <span className="text-primary">khóa học online</span> giao tức thì
             </h1>
 
-            <p className="max-w-2xl text-sm leading-relaxed text-pretty text-muted-foreground sm:text-base">
+            <p className="hidden max-w-2xl text-sm leading-relaxed text-pretty text-muted-foreground sm:block">
               Khám phá tài liệu học tập, đề thi, source code và template chất lượng từ
               cộng đồng tác giả Việt Nam. Xem trước nội dung, thanh toán PayOS và nhận
               link Google Drive ngay.
             </p>
 
-            <div className="flex flex-wrap items-center gap-2.5 pt-1">
-              <Button size="lg" className="h-12 px-5" asChild>
+            <div className="flex flex-wrap items-center gap-2 pt-0.5">
+              <Button size="sm" className="h-10 px-4 text-xs sm:text-sm" asChild>
                 <Link to="/search">
                   <span>Khám phá tài liệu</span>
-                  <ArrowRight className="ml-2 h-4 w-4" />
+                  <ArrowRight className="ml-1.5 h-4 w-4" />
                 </Link>
               </Button>
 
-              <Button variant="outline" size="lg" className="h-12 px-5" asChild>
-                <Link to="/seller-signup">Đăng bán tài liệu</Link>
+              <Button variant="outline" size="sm" className="h-10 px-4 text-xs sm:text-sm" asChild>
+                <Link to="/seller-signup">Đăng bán</Link>
               </Button>
 
               <Link
                 to="/affiliate"
-                className="inline-flex h-10 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-accent hover:bg-button-hover transition-colors"
+                className="hidden sm:inline-flex h-9 items-center gap-1.5 rounded-lg px-2 text-xs sm:text-sm font-medium text-accent hover:bg-button-hover transition-colors"
               >
-                <Share2 className="h-4 w-4" />
+                <Share2 className="h-3.5 w-3.5" />
                 <span>Affiliate 5%</span>
               </Link>
 
@@ -120,51 +120,51 @@ export const Hero = ({
                 href="https://t.me/+2ZkLgrmVJgBkMGM1"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-10 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-sky-700 hover:bg-sky-50 transition-colors"
+                className="hidden sm:inline-flex h-9 items-center gap-1.5 rounded-lg px-2 text-xs sm:text-sm font-medium text-sky-700 hover:bg-sky-50 transition-colors"
               >
-                <TelegramIcon className="h-4 w-4" />
-                <span>Group Telegram</span>
+                <TelegramIcon className="h-3.5 w-3.5" />
+                <span>Telegram</span>
               </a>
             </div>
           </div>
 
           {/* Right Live Stats & Guarantees */}
-          <div className="lg:col-span-5 space-y-3">
-            <dl className="grid grid-cols-3 gap-2 min-[375px]:gap-2.5 sm:gap-3">
-              <div className="flex flex-col justify-between rounded-xl border border-border bg-muted/60 px-2 py-3 min-[375px]:p-3 sm:p-4 text-center min-w-0">
-                <dt className="text-xs font-medium text-muted-foreground whitespace-nowrap truncate">
+          <div className="lg:col-span-5 space-y-2">
+            <dl className="grid grid-cols-3 gap-2">
+              <div className="flex flex-col justify-between rounded-xl border border-border bg-muted/50 px-2 py-2 sm:p-3 text-center min-w-0">
+                <dt className="text-[11px] sm:text-xs font-medium text-muted-foreground whitespace-nowrap truncate">
                   Tài liệu số
                 </dt>
-                <dd className="mt-1 text-lg font-bold text-primary sm:text-2xl tabular-nums">
+                <dd className="mt-0.5 text-base font-bold text-primary sm:text-xl tabular-nums">
                   {stats.products.toLocaleString("vi-VN")}+
                 </dd>
               </div>
-              <div className="flex flex-col justify-between rounded-xl border border-border bg-muted/60 px-2 py-3 min-[375px]:p-3 sm:p-4 text-center min-w-0">
-                <dt className="text-xs font-medium text-muted-foreground whitespace-nowrap truncate">
+              <div className="flex flex-col justify-between rounded-xl border border-border bg-muted/50 px-2 py-2 sm:p-3 text-center min-w-0">
+                <dt className="text-[11px] sm:text-xs font-medium text-muted-foreground whitespace-nowrap truncate">
                   Người bán
                 </dt>
-                <dd className="mt-1 text-lg font-bold text-primary sm:text-2xl tabular-nums">
+                <dd className="mt-0.5 text-base font-bold text-primary sm:text-xl tabular-nums">
                   {stats.sellers.toLocaleString("vi-VN")}+
                 </dd>
               </div>
-              <div className="flex flex-col justify-between rounded-xl border border-border bg-muted/60 px-2 py-3 min-[375px]:p-3 sm:p-4 text-center min-w-0">
-                <dt className="text-xs font-medium text-muted-foreground whitespace-nowrap truncate">
+              <div className="flex flex-col justify-between rounded-xl border border-border bg-muted/50 px-2 py-2 sm:p-3 text-center min-w-0">
+                <dt className="text-[11px] sm:text-xs font-medium text-muted-foreground whitespace-nowrap truncate">
                   Lượt tải
                 </dt>
-                <dd className="mt-1 text-lg font-bold text-primary sm:text-2xl tabular-nums">
+                <dd className="mt-0.5 text-base font-bold text-primary sm:text-xl tabular-nums">
                   {stats.downloads.toLocaleString("vi-VN")}+
                 </dd>
               </div>
             </dl>
 
-            <div className="grid grid-cols-1 gap-2 rounded-xl border border-border bg-muted/40 p-3.5 text-xs text-muted-foreground sm:grid-cols-2">
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--status-success)]" />
-                <span className="text-pretty">Xem trước &amp; mô tả chi tiết</span>
+            <div className="hidden sm:grid grid-cols-2 gap-2 rounded-xl border border-border bg-muted/35 px-3 py-2 text-xs text-muted-foreground">
+              <div className="flex items-center gap-1.5">
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[var(--status-success)]" />
+                <span className="truncate">Xem trước &amp; mô tả chi tiết</span>
               </div>
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="h-4 w-4 shrink-0 text-primary" />
-                <span className="text-pretty">Thanh toán PayOS tự động</span>
+              <div className="flex items-center gap-1.5">
+                <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-primary" />
+                <span className="truncate">Thanh toán PayOS tự động</span>
               </div>
             </div>
           </div>

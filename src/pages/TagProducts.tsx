@@ -56,6 +56,18 @@ export default function TagProducts({
     const fetchProducts = async () => {
       try {
         setLoading(true);
+        const trimmedTag = decodedTag.trim();
+        const lowerTag = trimmedTag.toLowerCase();
+        const tagVariants = Array.from(
+          new Set([
+            trimmedTag,
+            lowerTag,
+            trimmedTag.toUpperCase(),
+            lowerTag.charAt(0).toUpperCase() + lowerTag.slice(1),
+            lowerTag.replace(/\b\p{L}/gu, (c) => c.toUpperCase()),
+          ])
+        );
+
         let query = supabase
           .from("products")
           .select(
@@ -69,7 +81,7 @@ export default function TagProducts({
           `
           )
           .eq("status", "active")
-          .contains("tags", [decodedTag]);
+          .overlaps("tags", tagVariants);
 
         switch (sortBy) {
           case "popular":
@@ -241,7 +253,7 @@ export default function TagProducts({
             }
           />
         ) : (
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 lg:gap-5">
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 md:grid-cols-3 xl:grid-cols-4 lg:gap-4">
             {products.map((product, index) => (
               <ProductCard
                 key={product.id}

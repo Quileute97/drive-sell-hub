@@ -1,11 +1,17 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   Calendar,
+  ChevronDown,
+  ChevronUp,
   Download,
+  ExternalLink,
   Eye,
   Package,
+  Search,
   Star,
   Store,
+  Tag,
+  X,
 } from "lucide-react";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -17,6 +23,7 @@ import { ProductCard, type ProductCardData } from "@/components/ProductCard";
 import { EmptyState, ErrorState, ProductGridSkeleton } from "@/components/States";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -25,7 +32,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
-import { Link, useParams } from "@/lib/router-compat";
+import { Link, useParams, useSearchParams } from "@/lib/router-compat";
 import {
   fetchSellerBySlugOrId,
   getSellerSlug,
@@ -40,6 +47,45 @@ interface SellerStats {
   totalViews: number;
   avgRating: number;
   totalReviews: number;
+}
+
+interface StoreTagItem {
+  tag: string;
+  key: string;
+  count: number;
+}
+
+const DEFAULT_VISIBLE_TAGS = 24;
+
+function normalizeTagKey(tag: string): string {
+  return tag.trim().toLowerCase();
+}
+
+function computeStoreTags(items: ProductCardData[]): StoreTagItem[] {
+  const tagMap = new Map<string, StoreTagItem>();
+  for (const product of items) {
+    if (!Array.isArray(product.tags) || product.tags.length === 0) continue;
+    const seenInProduct = new Set<string>();
+    for (const rawTag of product.tags) {
+      if (typeof rawTag !== "string") continue;
+      const cleaned = rawTag.trim();
+      if (!cleaned) continue;
+      const key = normalizeTagKey(cleaned);
+      if (seenInProduct.has(key)) continue;
+      seenInProduct.add(key);
+
+      const existing = tagMap.get(key);
+      if (existing) {
+        existing.count += 1;
+      } else {
+        tagMap.set(key, { tag: cleaned, key, count: 1 });
+      }
+    }
+  }
+
+  return Array.from(tagMap.values()).sort(
+    (a, b) => b.count - a.count || a.tag.localeCompare(b.tag, "vi")
+  );
 }
 
 function computeSellerStats(items: any[]): SellerStats {
@@ -87,6 +133,7 @@ export default function SellerProfile({
   initialProducts?: any[];
 }) {
   const { slug, sellerId } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const sellerParam = decodeURIComponent((slug || sellerId || "").trim());
 
   const [seller, setSeller] = useState<SellerProfileData | null>(
@@ -101,6 +148,11 @@ export default function SellerProfile({
   );
   const [loading, setLoading] = useState(!initialSeller);
   const [sortBy, setSortBy] = useState<"popular" | "newest" | "rating">("popular");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [showAllTags, setShowAllTags] = useState(false);
+
+  const rawTagParam = (searchParams.get("tag") || "").trim();
+  const selectedTagKey = normalizeTagKey(rawTagParam);
 
   useEffect(() => {
     if (!sellerParam) {
@@ -181,9 +233,90 @@ export default function SellerProfile({
   }, [sellerParam, initialSeller, initialProducts]);
 
   const stats = useMemo(() => computeSellerStats(products), [products]);
+  const storeTags = useMemo(() => computeStoreTags(products), [products]);
 
-  const sortedProducts = useMemo(() => {
-    const copy = [...products];
+  const selectedTagLabel = useMemo(() => {
+    if (!selectedTagKey) return "";
+    const match = storeTags.find((t) => t.key === selectedTagKey);
+    return match ? match.tag : rawTagParam;
+  }, [selectedTagKey, storeTags, rawTagParam]);
+
+  const visibleTags = useMemo(() => {
+    if (showAllTags || storeTags.length <= DEFAULT_VISIBLE_TAGS) {
+      return storeTags;
+    }
+    const sliced = storeTags.slice(0, DEFAULT_VISIBLE_TAGS);
+    if (selectedTagKey && !sliced.some((t) => t.key === selectedTagKey)) {
+      const activeItem = storeTags.find((t) => t.key === selectedTagKey);
+      if (activeItem) return [...sliced, activeItem];
+    }
+    return sliced;
+  }, [storeTags, showAllTags, selectedTagKey]);
+
+  const handleSelectTag = (tag: string | null) => {
+    const nextKey = tag ? normalizeTagKey(tag) : "";
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (!nextKey || nextKey === selectedTagKey) {
+          next.delete("tag");
+        } else {
+          next.set("tag", tag!.trim());
+        }
+        return next;
+      },
+      { replace: true }
+    );
+  };
+
+  const clearAllFilters = () => {
+    setSearchQuery("");
+    if (selectedTagKey) {
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          next.delete("tag");
+          return next;
+        },
+        { replace: true }
+      );
+    }
+  };
+
+  const filteredAndSortedProducts = useMemo(() => {
+    const normalizedQuery = searchQuery.trim().toLowerCase();
+
+    const filtered = products.filter((p) => {
+      if (selectedTagKey) {
+        const hasTag =
+          Array.isArray(p.tags) &&
+          p.tags.some(
+            (t) => typeof t === "string" && normalizeTagKey(t) === selectedTagKey
+          );
+        if (!hasTag) return false;
+      }
+
+      if (normalizedQuery) {
+        const inTitle = (p.title || "").toLowerCase().includes(normalizedQuery);
+        const inDesc = (p.short_description || "")
+          .toLowerCase()
+          .includes(normalizedQuery);
+        const inCat = (p.categories?.name || "")
+          .toLowerCase()
+          .includes(normalizedQuery);
+        const inTags =
+          Array.isArray(p.tags) &&
+          p.tags.some(
+            (t) =>
+              typeof t === "string" && t.toLowerCase().includes(normalizedQuery)
+          );
+        if (!inTitle && !inDesc && !inCat && !inTags) return false;
+      }
+
+      return true;
+    });
+
+    const copy = [...filtered];
     if (sortBy === "rating") {
       copy.sort(
         (a, b) =>
@@ -202,7 +335,7 @@ export default function SellerProfile({
       );
     }
     return copy;
-  }, [products, sortBy]);
+  }, [products, selectedTagKey, searchQuery, sortBy]);
 
   const formatJoinDate = (dateString?: string | null) => {
     if (!dateString) return "Shop uy tín";
@@ -269,24 +402,38 @@ export default function SellerProfile({
   return (
     <div className="min-h-screen bg-background">
       <SEO
-        title={`${sellerName} - Gian hàng người bán | Salemylink`}
+        title={
+          selectedTagLabel
+            ? `${sellerName} - Tag #${selectedTagLabel} | Salemylink`
+            : `${sellerName} - Gian hàng người bán | Salemylink`
+        }
         description={`Khám phá ${stats.totalProducts} sản phẩm digital từ ${sellerName}. ${stats.totalDownloads} lượt tải${
           stats.avgRating > 0
             ? `, đánh giá ${stats.avgRating.toFixed(1)}/5 sao`
             : ""
         }. Mua ngay tại Salemylink.com.`}
-        keywords={`${sellerName}, cửa hàng, người bán, sản phẩm digital, Salemylink, ebook, tài liệu`}
+        keywords={`${sellerName}${
+          selectedTagLabel ? `, ${selectedTagLabel}` : ""
+        }, cửa hàng, người bán, sản phẩm digital, Salemylink, ebook, tài liệu`}
         url={sellerUrl}
         image={seller.avatar_url || undefined}
       />
       <Header />
 
-      <main className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8 space-y-6">
+      <main className="mx-auto max-w-[1360px] px-3 py-4 sm:px-6 sm:py-6 lg:px-8 space-y-5">
         <Breadcrumb
-          items={[
-            { label: "Người bán", href: "/nguoi-ban" },
-            { label: sellerName },
-          ]}
+          items={
+            selectedTagLabel
+              ? [
+                  { label: "Người bán", href: "/nguoi-ban" },
+                  { label: sellerName, href: `/nguoi-ban/${sellerSlug}` },
+                  { label: `#${selectedTagLabel}` },
+                ]
+              : [
+                  { label: "Người bán", href: "/nguoi-ban" },
+                  { label: sellerName },
+                ]
+          }
         />
 
         {/* Seller Profile Header Card */}
@@ -380,40 +527,203 @@ export default function SellerProfile({
           </dl>
         </section>
 
+        {/* Store Tags Section (WordPress Category Tag Cloud style) */}
+        {storeTags.length > 0 && (
+          <section
+            aria-labelledby="store-tags-heading"
+            className="rounded-2xl border border-border bg-surface p-4 sm:p-5 space-y-3"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Tag className="h-4 w-4 text-primary" />
+                <h2
+                  id="store-tags-heading"
+                  className="text-sm font-semibold text-foreground sm:text-base"
+                >
+                  Chủ đề &amp; Tags của cửa hàng
+                </h2>
+                <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-medium text-muted-foreground tabular-nums">
+                  {storeTags.length} tag
+                </span>
+              </div>
+
+              {selectedTagKey && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => handleSelectTag(null)}
+                  className="h-8 gap-1 px-2.5 text-xs text-muted-foreground hover:text-foreground"
+                >
+                  <X className="h-3.5 w-3.5" />
+                  <span>Bỏ lọc tag</span>
+                </Button>
+              )}
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => handleSelectTag(null)}
+                aria-pressed={!selectedTagKey}
+                className={`inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                  !selectedTagKey
+                    ? "border-primary bg-primary text-primary-foreground shadow-xs"
+                    : "border-border bg-background/60 text-foreground hover:border-primary/40 hover:bg-button-hover hover:text-primary"
+                }`}
+              >
+                <span>Tất cả</span>
+                <span
+                  className={`tabular-nums text-[11px] ${
+                    !selectedTagKey
+                      ? "text-primary-foreground/85"
+                      : "text-muted-foreground"
+                  }`}
+                >
+                  {products.length}
+                </span>
+              </button>
+
+              {visibleTags.map(({ tag, key, count }) => {
+                const isActive = selectedTagKey === key;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => handleSelectTag(tag)}
+                    aria-pressed={isActive}
+                    className={`inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                      isActive
+                        ? "border-primary bg-primary text-primary-foreground shadow-xs"
+                        : "border-border bg-background/60 text-foreground hover:border-primary/40 hover:bg-button-hover hover:text-primary"
+                    }`}
+                  >
+                    <span>#{tag}</span>
+                    <span
+                      className={`tabular-nums text-[11px] ${
+                        isActive
+                          ? "text-primary-foreground/85"
+                          : "text-muted-foreground"
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
+
+              {storeTags.length > DEFAULT_VISIBLE_TAGS && (
+                <button
+                  type="button"
+                  onClick={() => setShowAllTags((prev) => !prev)}
+                  className="inline-flex min-h-9 items-center gap-1 rounded-full border border-dashed border-border px-3 py-1 text-xs font-medium text-primary transition-colors hover:border-primary/50 hover:bg-secondary/60"
+                >
+                  {showAllTags ? (
+                    <>
+                      <span>Thu gọn</span>
+                      <ChevronUp className="h-3.5 w-3.5" />
+                    </>
+                  ) : (
+                    <>
+                      <span>
+                        +{storeTags.length - DEFAULT_VISIBLE_TAGS} tag khác
+                      </span>
+                      <ChevronDown className="h-3.5 w-3.5" />
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
+
+            {selectedTagLabel && (
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2.5 text-xs text-muted-foreground">
+                <span>
+                  Đang xem{" "}
+                  <strong className="font-semibold text-foreground tabular-nums">
+                    {filteredAndSortedProducts.length}
+                  </strong>{" "}
+                  tài liệu có tag{" "}
+                  <strong className="font-semibold text-primary">
+                    #{selectedTagLabel}
+                  </strong>{" "}
+                  trong cửa hàng này.
+                </span>
+                <Link
+                  to={`/tag/${encodeURIComponent(selectedTagLabel)}`}
+                  className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
+                >
+                  <span>Xem thêm #{selectedTagLabel} trên toàn sàn</span>
+                  <ExternalLink className="h-3 w-3" />
+                </Link>
+              </div>
+            )}
+          </section>
+        )}
+
         {/* Seller Products Section */}
         <section aria-labelledby="seller-products-heading" className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <h2
               id="seller-products-heading"
               className="flex items-center gap-2 text-lg font-bold tracking-tight text-foreground sm:text-xl"
             >
-              <Store className="h-5 w-5 text-primary" />
-              <span>Sản phẩm của {sellerName} ({products.length})</span>
+              <Store className="h-5 w-5 shrink-0 text-primary" />
+              <span className="min-w-0 break-words">
+                {selectedTagLabel
+                  ? `Tag #${selectedTagLabel} (${filteredAndSortedProducts.length})`
+                  : `Sản phẩm của ${sellerName} (${filteredAndSortedProducts.length})`}
+              </span>
             </h2>
 
-            {products.length > 1 && (
-              <Select
-                value={sortBy}
-                onValueChange={(v) =>
-                  setSortBy(v as "popular" | "newest" | "rating")
-                }
-              >
-                <SelectTrigger
-                  aria-label="Sắp xếp sản phẩm"
-                  className="h-12 w-full sm:h-10 sm:w-[180px]"
-                >
-                  <SelectValue placeholder="Sắp xếp" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="popular">Tải nhiều nhất</SelectItem>
-                  <SelectItem value="newest">Mới nhất</SelectItem>
-                  <SelectItem value="rating">Đánh giá cao</SelectItem>
-                </SelectContent>
-              </Select>
+            {products.length > 0 && (
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                <div className="relative w-full sm:w-[230px]">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    type="search"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Tìm tài liệu trong cửa hàng..."
+                    aria-label="Tìm tài liệu trong cửa hàng"
+                    className="h-11 pl-9 pr-8 text-sm sm:h-10"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery("")}
+                      aria-label="Xóa từ khóa tìm kiếm"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  )}
+                </div>
+
+                {products.length > 1 && (
+                  <Select
+                    value={sortBy}
+                    onValueChange={(v) =>
+                      setSortBy(v as "popular" | "newest" | "rating")
+                    }
+                  >
+                    <SelectTrigger
+                      aria-label="Sắp xếp sản phẩm"
+                      className="h-11 w-full sm:h-10 sm:w-[175px]"
+                    >
+                      <SelectValue placeholder="Sắp xếp" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="popular">Tải nhiều nhất</SelectItem>
+                      <SelectItem value="newest">Mới nhất</SelectItem>
+                      <SelectItem value="rating">Đánh giá cao</SelectItem>
+                    </SelectContent>
+                  </Select>
+                )}
+              </div>
             )}
           </div>
 
-          {sortedProducts.length === 0 ? (
+          {products.length === 0 ? (
             <EmptyState
               icon={Package}
               title="Gian hàng chưa có sản phẩm nào"
@@ -424,9 +734,26 @@ export default function SellerProfile({
                 </Button>
               }
             />
+          ) : filteredAndSortedProducts.length === 0 ? (
+            <EmptyState
+              icon={Tag}
+              title="Không tìm thấy tài liệu phù hợp"
+              description={
+                selectedTagLabel
+                  ? `Không có tài liệu nào khớp với tag #${selectedTagLabel}${
+                      searchQuery.trim() ? ` và từ khóa "${searchQuery.trim()}"` : ""
+                    } trong cửa hàng này.`
+                  : `Không có tài liệu nào khớp với từ khóa "${searchQuery.trim()}" trong cửa hàng này.`
+              }
+              action={
+                <Button variant="outline" onClick={clearAllFilters}>
+                  Xem tất cả sản phẩm của cửa hàng
+                </Button>
+              }
+            />
           ) : (
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 lg:gap-5">
-              {sortedProducts.map((product, index) => (
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 md:grid-cols-3 xl:grid-cols-4 lg:gap-4">
+              {filteredAndSortedProducts.map((product, index) => (
                 <ProductCard
                   key={product.id}
                   product={product}

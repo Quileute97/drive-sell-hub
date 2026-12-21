@@ -103,7 +103,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "bán sản phẩm digital, ebook việt nam, tài liệu digital, khóa học online, google drive, thương mại điện tử, marketplace digital, bán tài liệu online, tài liệu y khoa, đề thi",
       },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://salemylink.com/" },
       { property: "og:image", content: "https://salemylink.com/og-image.png" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
@@ -114,7 +113,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:locale", content: "vi_VN" },
       { property: "og:site_name", content: "Salemylink.com" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:url", content: "https://salemylink.com/" },
       { name: "twitter:image", content: "https://salemylink.com/og-image.png" },
       {
         name: "twitter:image:alt",
@@ -122,22 +120,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       {
         name: "robots",
-        content: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
-      },
-      {
-        name: "googlebot",
-        content: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
-      },
-      {
-        name: "bingbot",
-        content: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
-      },
-      {
-        name: "baiduspider",
-        content: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
-      },
-      {
-        name: "yandexbot",
         content: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
       },
       { name: "theme-color", content: "#06317a" },

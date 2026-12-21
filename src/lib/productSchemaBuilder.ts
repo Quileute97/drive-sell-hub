@@ -163,6 +163,7 @@ export interface BuildProductSchemaOptions {
   }> | null;
   fileFormat?: string | null;
   fileSize?: string | null;
+  tags?: string[] | null;
   createdAt?: string | null;
   updatedAt?: string | null;
 }
@@ -213,6 +214,13 @@ export function buildProductSchema(options: BuildProductSchemaOptions) {
     });
   }
 
+  const cleanTags = Array.isArray(options.tags)
+    ? options.tags
+        .filter((t): t is string => typeof t === "string" && t.trim().length > 0)
+        .map((t) => t.trim())
+        .slice(0, 10)
+    : [];
+
   const productNode: Record<string, unknown> = {
     "@type": "Product",
     "@id": `${SITE_URL}${path}#product`,
@@ -222,7 +230,9 @@ export function buildProductSchema(options: BuildProductSchemaOptions) {
     sku: productSku,
     mpn: productSku,
     image: productImages,
+    inLanguage: "vi-VN",
     ...(options.categoryName ? { category: options.categoryName } : {}),
+    ...(cleanTags.length > 0 ? { keywords: cleanTags.join(", ") } : {}),
     ...(additionalProperties.length > 0 ? { additionalProperty: additionalProperties } : {}),
     brand: {
       "@type": "Brand",

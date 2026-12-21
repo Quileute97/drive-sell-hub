@@ -122,7 +122,7 @@ export const ProductThumbnail = ({
   thumbnailUrl,
   fileFormat,
   title,
-  size = 600,
+  size = 800,
   className = "",
   loading = "lazy",
   fetchPriority = "auto",
@@ -131,12 +131,14 @@ export const ProductThumbnail = ({
   const [currentSrcIndex, setCurrentSrcIndex] = useState(0);
   const [allFailed, setAllFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const [isPortrait, setIsPortrait] = useState(false);
   const imgRef = useRef<HTMLImageElement>(null);
 
   useEffect(() => {
     setCurrentSrcIndex(0);
     setAllFailed(false);
     setLoaded(false);
+    setIsPortrait(false);
   }, [thumbnailUrl, googleDriveLink, fileFormat]);
 
   const config = getFileTypeConfig(fileFormat);
@@ -162,6 +164,7 @@ export const ProductThumbnail = ({
     const el = imgRef.current;
     if (el && el.complete) {
       if (el.naturalWidth > 0) {
+        setIsPortrait(el.naturalHeight > el.naturalWidth * 1.12);
         setLoaded(true);
       } else {
         const nextIndex = currentSrcIndex + 1;
@@ -235,14 +238,24 @@ export const ProductThumbnail = ({
   }
 
   return (
-    <div className={`relative h-full w-full overflow-hidden bg-muted ${className}`}>
+    <div
+      className={`relative h-full w-full overflow-hidden ${
+        isPortrait
+          ? "bg-gradient-to-b from-muted/40 to-muted/80 p-1.5 sm:p-2"
+          : "bg-muted"
+      } ${className}`}
+    >
       {!loaded && <div className="absolute inset-0">{fallbackLayer}</div>}
       <img
         ref={imgRef}
         src={uniqueSources[currentSrcIndex]}
         alt={`${title}${config.label && config.label !== "FILE" ? ` - ${config.label}` : ""}`}
         title={title}
-        className={`relative h-full w-full object-cover transition-opacity duration-200 ${loaded ? "opacity-100" : "opacity-0"}`}
+        className={`relative h-full w-full transition-opacity duration-200 ${
+          isPortrait
+            ? "object-contain rounded-md bg-white shadow-sm ring-1 ring-black/5"
+            : "object-cover object-center"
+        } ${loaded ? "opacity-100" : "opacity-0"}`}
         loading={loading}
         fetchPriority={fetchPriority}
         decoding="async"
@@ -252,6 +265,9 @@ export const ProductThumbnail = ({
           if (e.currentTarget.naturalWidth === 0) {
             handleError();
           } else {
+            setIsPortrait(
+              e.currentTarget.naturalHeight > e.currentTarget.naturalWidth * 1.12
+            );
             setLoaded(true);
           }
         }}

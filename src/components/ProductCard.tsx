@@ -92,20 +92,20 @@ export const ProductCard = ({
   return (
     <article
       className={cn(
-        "group relative flex h-full min-w-0 flex-col rounded-2xl border border-border bg-surface transition-colors hover:border-[var(--border-strong)]",
+        "group relative flex h-full min-w-0 flex-col rounded-xl sm:rounded-2xl border border-border bg-surface transition-all duration-200 hover:border-[var(--border-strong)] hover:shadow-md hover:-translate-y-0.5",
         className
       )}
     >
-      {/* Thumbnail 4:3 */}
-      <div className="relative aspect-[4/3] overflow-hidden rounded-t-2xl bg-muted">
+      {/* Thumbnail 4:3 — high-clarity 800px source */}
+      <div className="relative aspect-[4/3] overflow-hidden rounded-t-xl sm:rounded-t-2xl bg-muted border-b border-border/50">
         <Link to={`/san-pham/${product.slug}`} className="block h-full w-full">
-          <div className="h-full w-full transition-transform duration-300 group-hover:scale-[1.03]">
+          <div className="h-full w-full transition-transform duration-300 group-hover:scale-[1.02]">
             <ProductThumbnail
               googleDriveLink={product.google_drive_link}
               thumbnailUrl={product.thumbnail_url ?? null}
               fileFormat={product.file_format ?? ""}
               title={`${title}${product.categories ? ` - ${product.categories.name}` : ""}`}
-              size={600}
+              size={800}
               loading={loading}
               fetchPriority={fetchPriority}
               allowIframePreview={false}
@@ -114,102 +114,104 @@ export const ProductCard = ({
         </Link>
 
         {discount > 0 ? (
-          <span className="pointer-events-none absolute left-3 sm:left-4 top-3 inline-flex h-6 items-center rounded-full bg-[var(--tint-danger-bg)] px-2 text-xs font-semibold text-[var(--status-danger)] ring-1 ring-border">
+          <span className="pointer-events-none absolute left-2 top-2 sm:left-2.5 sm:top-2.5 inline-flex h-5 sm:h-6 items-center rounded-full bg-[var(--tint-danger-bg)]/95 px-2 text-[11px] sm:text-xs font-semibold text-[var(--status-danger)] ring-1 ring-border shadow-xs backdrop-blur-[2px]">
             -{discount}%
           </span>
         ) : hotRank ? (
-          <span className="pointer-events-none absolute left-3 sm:left-4 top-3 inline-flex h-6 items-center rounded-full bg-[var(--tint-warning-bg)] px-2 text-xs font-semibold text-[var(--status-warning)] ring-1 ring-border">
+          <span className="pointer-events-none absolute left-2 top-2 sm:left-2.5 sm:top-2.5 inline-flex h-5 sm:h-6 items-center rounded-full bg-[var(--tint-warning-bg)]/95 px-2 text-[11px] sm:text-xs font-semibold text-[var(--status-warning)] ring-1 ring-border shadow-xs backdrop-blur-[2px]">
             #{hotRank} Hot
           </span>
         ) : product.read_only ? (
-          <span className="pointer-events-none absolute left-3 sm:left-4 top-3 inline-flex h-6 items-center rounded-full bg-[var(--tint-success-bg)] px-2 text-xs font-medium text-[var(--status-success)] ring-1 ring-border">
+          <span className="pointer-events-none absolute left-2 top-2 sm:left-2.5 sm:top-2.5 inline-flex h-5 sm:h-6 items-center rounded-full bg-[var(--tint-success-bg)]/95 px-2 text-[11px] sm:text-xs font-medium text-[var(--status-success)] ring-1 ring-border shadow-xs backdrop-blur-[2px]">
             Đọc online
           </span>
         ) : null}
 
         <WishlistButton productId={product.id} variant="floating" />
 
-        {/* Desktop hover spec preview strip (Req 3.4) */}
-        <div className="invisible pointer-events-none absolute inset-x-0 bottom-0 hidden border-t border-border bg-surface px-3 py-1.5 opacity-0 transition-opacity duration-200 group-hover:visible group-hover:opacity-100 lg:block sm:px-4">
-          <p className="truncate text-xs font-medium text-foreground">
+        {/* Desktop hover spec preview strip */}
+        <div className="invisible pointer-events-none absolute inset-x-0 bottom-0 hidden border-t border-border bg-surface/95 px-3 py-1 opacity-0 backdrop-blur-xs transition-opacity duration-200 group-hover:visible group-hover:opacity-100 lg:block">
+          <p className="truncate text-[11px] font-medium text-foreground">
             {formatLabel}
             {product.file_size ? ` · ${product.file_size}` : ""} · {langLabel}
           </p>
         </div>
       </div>
 
-      {/* Card Body */}
-      <div className="flex min-w-0 flex-1 flex-col p-3 sm:p-4">
+      {/* Card Body — compact, product-first across Mobile/Tablet/Desktop */}
+      <div className="flex min-w-0 flex-1 flex-col p-2.5 sm:p-3.5">
         {!hideCategory && (product.categories || product.file_format) && (
-          <div className="mb-2 flex items-center gap-1.5 overflow-hidden">
+          <div className="mb-1.5 flex items-center gap-1.5 overflow-hidden">
             {product.categories && (
-              <span className="inline-flex h-6 max-w-full items-center truncate rounded-full bg-secondary px-2.5 text-xs font-medium text-foreground">
+              <span className="inline-flex h-5 max-w-full items-center truncate rounded-full bg-secondary px-2 text-[11px] font-medium text-foreground">
                 <span className="truncate">{product.categories.name}</span>
               </span>
             )}
             {product.file_format && (
-              <span className="hidden h-6 shrink-0 items-center rounded-full bg-muted px-2 text-xs font-medium text-muted-foreground sm:inline-flex">
+              <span className="hidden h-5 shrink-0 items-center rounded-full bg-muted px-2 text-[11px] font-medium text-muted-foreground sm:inline-flex">
                 {formatLabel}
               </span>
             )}
           </div>
         )}
 
-        <h3 className="line-clamp-2 min-h-[2.5rem] min-w-0 break-words [overflow-wrap:anywhere] text-sm font-medium leading-5 text-pretty text-foreground transition-colors group-hover:text-primary sm:text-[15px] sm:leading-5">
+        <h3 className="line-clamp-2 min-h-[2.35rem] sm:min-h-[2.5rem] min-w-0 break-words [overflow-wrap:anywhere] text-[13px] font-semibold leading-[1.35] text-pretty text-foreground transition-colors group-hover:text-primary sm:text-[15px] sm:leading-5">
           <Link to={`/san-pham/${product.slug}`} className="inline focus-visible:underline">
             {title}
           </Link>
         </h3>
 
-        {/* Short description <= 150 chars, omitted entirely if empty (Req 3.2) */}
+        {/* Short description shown cleanly on Tablet/Desktop (2 lines), hidden on mobile for product density */}
         {summary.length > 0 && (
-          <p className="mt-2 line-clamp-3 break-words [overflow-wrap:anywhere] text-[13px] leading-5 text-pretty text-muted-foreground">
+          <p className="mt-1.5 hidden sm:line-clamp-2 break-words [overflow-wrap:anywhere] text-xs leading-[1.45] text-pretty text-muted-foreground">
             {summary}
           </p>
         )}
 
-        {/* Rating */}
-        {(product.rating_count ?? 0) > 0 ? (
-          <div className="mt-2 flex items-center gap-1 text-xs">
-            <Star className="h-3.5 w-3.5 shrink-0 fill-[var(--status-star)] text-[var(--status-star)]" />
-            <span className="font-semibold text-foreground tabular-nums">
-              {Number(product.rating_average || 0).toFixed(1)}
+        {/* Rating + Downloads compact row */}
+        <div className="mt-1.5 flex items-center justify-between gap-1.5 text-[11px] sm:text-xs text-muted-foreground">
+          {(product.rating_count ?? 0) > 0 ? (
+            <div className="flex min-w-0 items-center gap-1">
+              <Star className="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0 fill-[var(--status-star)] text-[var(--status-star)]" />
+              <span className="font-semibold text-foreground tabular-nums">
+                {Number(product.rating_average || 0).toFixed(1)}
+              </span>
+              <span className="truncate tabular-nums">
+                ({product.rating_count})
+              </span>
+            </div>
+          ) : (
+            <span className="truncate">Mới đăng</span>
+          )}
+          {(product.download_count ?? 0) > 0 && (
+            <span className="shrink-0 tabular-nums">
+              {product.download_count} tải
             </span>
-            <span className="truncate text-muted-foreground tabular-nums">
-              ({product.rating_count} đánh giá)
-            </span>
-          </div>
-        ) : (
-          <p className="mt-2 text-xs text-muted-foreground">Chưa có đánh giá</p>
-        )}
+          )}
+        </div>
 
-        {/* Seller row (Req 3.6) */}
+        {/* Seller row */}
         {!hideSeller && (product.profiles?.full_name || product.seller_id) && (
-          <div className="mt-1.5 flex items-center justify-between gap-2 text-xs text-muted-foreground">
+          <div className="mt-1 flex items-center text-[11px] sm:text-xs text-muted-foreground">
             <Link
               to={sellerHref}
-              className="inline-flex min-h-8 min-w-0 flex-1 items-center gap-1.5 font-medium text-foreground hover:text-primary hover:underline"
+              className="inline-flex min-h-6 min-w-0 flex-1 items-center gap-1 font-medium text-foreground/85 hover:text-primary hover:underline"
             >
-              <Store className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+              <Store className="h-3 w-3 shrink-0 text-muted-foreground" />
               <span className="truncate">{sellerName}</span>
             </Link>
-            {(product.download_count ?? 0) > 0 && (
-              <span className="hidden shrink-0 tabular-nums sm:inline">
-                {product.download_count} tải
-              </span>
-            )}
           </div>
         )}
 
-        {/* Bottom bar: Price + Actions (touch-friendly & responsive down to 320px) */}
-        <div className="mt-auto space-y-2 border-t border-border pt-3">
+        {/* Bottom bar: Price + Actions */}
+        <div className="mt-auto space-y-2 border-t border-border/80 pt-2.5">
           <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
             <div className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-              <span className="whitespace-nowrap text-[15px] font-bold text-primary tabular-nums">
+              <span className="whitespace-nowrap text-sm sm:text-[15px] font-bold text-primary tabular-nums">
                 {isFree ? "Miễn phí" : formatMoneyVnd(product.price)}
               </span>
               {discount > 0 && product.original_price && (
-                <span className="whitespace-nowrap text-xs text-muted-foreground line-through tabular-nums">
+                <span className="whitespace-nowrap text-[11px] sm:text-xs text-muted-foreground line-through tabular-nums">
                   {formatMoneyVnd(product.original_price)}
                 </span>
               )}
@@ -226,7 +228,7 @@ export const ProductCard = ({
                   addToCart(product.id);
                 }}
                 aria-label={`Thêm ${title} vào giỏ hàng`}
-                className="inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-xl bg-primary px-2 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary-hover sm:min-h-10 sm:px-3"
+                className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-lg sm:rounded-xl bg-primary px-2 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary-hover sm:min-h-9 sm:px-3"
               >
                 <ShoppingCart className="h-3.5 w-3.5 shrink-0" />
                 <span className="hidden min-[375px]:inline truncate">Thêm giỏ</span>
@@ -244,13 +246,13 @@ export const ProductCard = ({
               aria-haspopup="dialog"
               aria-label={`Xem nhanh ${title}`}
               className={cn(
-                "inline-flex min-h-12 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-border-strong bg-surface px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-button-hover sm:min-h-10",
-                isFree || product.read_only ? "w-full" : "w-12 sm:w-auto sm:px-3"
+                "inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg sm:rounded-xl border border-border-strong bg-surface px-2 text-xs font-medium text-foreground transition-colors hover:bg-button-hover sm:min-h-9",
+                isFree || product.read_only ? "w-full" : "w-10 sm:w-auto sm:px-2.5"
               )}
             >
               <Eye className="h-3.5 w-3.5 shrink-0" />
               <span className={isFree || product.read_only ? "inline" : "sr-only sm:not-sr-only"}>
-                {isFree && !product.read_only ? "Xem & tải nhanh" : "Xem nhanh"}
+                {isFree && !product.read_only ? "Xem & tải" : "Xem nhanh"}
               </span>
             </button>
           </div>

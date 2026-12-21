@@ -102,7 +102,7 @@ export const ProductCard = ({
           <div className="h-full w-full transition-transform duration-300 group-hover:scale-[1.02]">
             <ProductThumbnail
               googleDriveLink={product.google_drive_link}
-              thumbnailUrl={product.thumbnail_url ?? null}
+              thumbnailUrl={product.thumbnail_url || product.images?.[0] || null}
               fileFormat={product.file_format ?? ""}
               title={`${title}${product.categories ? ` - ${product.categories.name}` : ""}`}
               size={800}

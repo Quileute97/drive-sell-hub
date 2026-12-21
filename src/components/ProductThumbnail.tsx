@@ -1,5 +1,9 @@
-import { useState, useCallback, useEffect, useRef } from "react";
-import { getGoogleDriveThumbnailSources, extractGoogleDriveFileId } from "@/lib/utils";
+import { useState, useCallback, useEffect, useMemo, useRef } from "react";
+import {
+  getGoogleDriveThumbnailSources,
+  extractGoogleDriveFileId,
+  isGoogleDriveFolderUrl,
+} from "@/lib/utils";
 import {
   FileText,
   FileSpreadsheet,
@@ -11,24 +15,12 @@ import {
   FileCode,
   File,
   BookOpen,
+  FolderOpen,
 } from "lucide-react";
 
 const OFFICE_PREVIEW_FORMATS = ["doc", "docx", "ppt", "pptx", "xls", "xlsx"];
-const PREVIEWABLE_FORMATS = [
-  "jpg",
-  "jpeg",
-  "png",
-  "gif",
-  "webp",
-  "bmp",
-  "pdf",
-  "doc",
-  "docx",
-  "ppt",
-  "pptx",
-  "xls",
-  "xlsx",
-];
+// Formats that Google Drive genuinely cannot generate image thumbnails for
+const UNPREVIEWABLE_DRIVE_FORMATS = ["zip", "rar", "7z", "tar", "gz", "mp3", "wav", "flac", "exe", "dmg", "apk"];
 
 interface ProductThumbnailProps {
   googleDriveLink: string | null | undefined;
@@ -45,8 +37,19 @@ interface ProductThumbnailProps {
   allowIframePreview?: boolean | undefined;
 }
 
+const normalizePrimaryFormat = (format: string | null | undefined): string => {
+  if (!format) return "";
+  // Handle strings like ".pdf", "PDF, DOCX", "PDF / Word", "PDF (25MB)"
+  const firstToken = format
+    .toLowerCase()
+    .trim()
+    .replace(/^\.+/, "")
+    .split(/[\s,/+|()-]+/)[0];
+  return firstToken || "";
+};
+
 const getFileTypeConfig = (format: string | null | undefined) => {
-  const normalizedFormat = (format || "").toLowerCase().trim();
+  const normalizedFormat = normalizePrimaryFormat(format);
 
   const configs: Record<string, { icon: typeof File; color: string; bgColor: string; label: string }> = {
     pdf: { icon: FileText, color: "text-red-700", bgColor: "bg-muted", label: "PDF" },
@@ -101,9 +104,14 @@ const getFileTypeConfig = (format: string | null | undefined) => {
   );
 };
 
-const canShowPreview = (format: string | null | undefined): boolean => {
-  if (!format) return true;
-  return PREVIEWABLE_FORMATS.includes(format.toLowerCase().trim());
+const canTryDriveThumbnail = (
+  format: string | null | undefined,
+  driveUrl: string | null | undefined
+): boolean => {
+  if (!driveUrl || isGoogleDriveFolderUrl(driveUrl)) return false;
+  const primary = normalizePrimaryFormat(format);
+  if (!primary) return true;
+  return !UNPREVIEWABLE_DRIVE_FORMATS.includes(primary);
 };
 
 const isGoogleDriveWebUrl = (url: string): boolean => {
@@ -134,31 +142,33 @@ export const ProductThumbnail = ({
   const [isPortrait, setIsPortrait] = useState(false);
   const imgRef = useRef<HTMLImageElement>(null);
 
+  const isFolder = isGoogleDriveFolderUrl(googleDriveLink);
+  const config = getFileTypeConfig(fileFormat);
+  const IconComponent = isFolder ? FolderOpen : config.icon;
+
+  const uniqueSources = useMemo(() => {
+    const imageSources: string[] = [];
+    if (thumbnailUrl && thumbnailUrl !== "/placeholder.svg" && !thumbnailUrl.includes("placeholder")) {
+      if (isGoogleDriveWebUrl(thumbnailUrl)) {
+        imageSources.push(...getGoogleDriveThumbnailSources(thumbnailUrl, size));
+      } else {
+        imageSources.push(thumbnailUrl);
+      }
+    }
+
+    if (canTryDriveThumbnail(fileFormat, googleDriveLink) && googleDriveLink) {
+      imageSources.push(...getGoogleDriveThumbnailSources(googleDriveLink, size));
+    }
+
+    return [...new Set(imageSources)];
+  }, [thumbnailUrl, googleDriveLink, fileFormat, size]);
+
   useEffect(() => {
     setCurrentSrcIndex(0);
     setAllFailed(false);
     setLoaded(false);
     setIsPortrait(false);
-  }, [thumbnailUrl, googleDriveLink, fileFormat]);
-
-  const config = getFileTypeConfig(fileFormat);
-  const IconComponent = config.icon;
-
-  const imageSources: string[] = [];
-  if (thumbnailUrl && thumbnailUrl !== "/placeholder.svg") {
-    if (isGoogleDriveWebUrl(thumbnailUrl)) {
-      imageSources.push(...getGoogleDriveThumbnailSources(thumbnailUrl, size));
-    } else {
-      imageSources.push(thumbnailUrl);
-    }
-  }
-
-  const canPreview = canShowPreview(fileFormat);
-  if (canPreview && googleDriveLink) {
-    imageSources.push(...getGoogleDriveThumbnailSources(googleDriveLink, size));
-  }
-
-  const uniqueSources = [...new Set(imageSources)];
+  }, [thumbnailUrl, googleDriveLink, fileFormat, size]);
 
   useEffect(() => {
     const el = imgRef.current;
@@ -166,7 +176,7 @@ export const ProductThumbnail = ({
       if (el.naturalWidth > 0) {
         setIsPortrait(el.naturalHeight > el.naturalWidth * 1.12);
         setLoaded(true);
-      } else {
+      } else if (uniqueSources.length > 0) {
         const nextIndex = currentSrcIndex + 1;
         if (nextIndex < uniqueSources.length) {
           setCurrentSrcIndex(nextIndex);
@@ -178,41 +188,49 @@ export const ProductThumbnail = ({
   }, [currentSrcIndex, uniqueSources.length]);
 
   const handleError = useCallback(() => {
-    const nextIndex = currentSrcIndex + 1;
-    if (nextIndex < uniqueSources.length) {
-      setCurrentSrcIndex(nextIndex);
-    } else {
+    setCurrentSrcIndex((prev) => {
+      const nextIndex = prev + 1;
+      if (nextIndex < uniqueSources.length) {
+        return nextIndex;
+      }
       setAllFailed(true);
-    }
-  }, [currentSrcIndex, uniqueSources.length]);
+      return prev;
+    });
+  }, [uniqueSources.length]);
 
   const fallbackLayer = (
     <div
       className={`flex h-full w-full flex-col items-center justify-center gap-1.5 ${config.bgColor} px-3 text-center`}
     >
-      <span className="flex size-10 items-center justify-center rounded-xl bg-surface ring-1 ring-border">
-        <IconComponent className={`h-5 w-5 ${config.color}`} />
+      <span className="flex size-11 items-center justify-center rounded-xl bg-surface shadow-xs ring-1 ring-border">
+        <IconComponent className={`h-5 w-5 ${isFolder ? "text-primary" : config.color}`} />
       </span>
-      <span className="text-xs font-medium text-muted-foreground">Chưa có ảnh bìa</span>
-      <span className="text-xs font-semibold text-foreground/80">{config.label}</span>
+      <span className="text-xs font-semibold text-foreground/85">
+        {isFolder ? "Thư mục Google Drive" : `Tài liệu ${config.label}`}
+      </span>
+      <span className="line-clamp-1 max-w-full text-[11px] text-muted-foreground">
+        Xem chi tiết bên trong
+      </span>
     </div>
   );
 
-  if (uniqueSources.length === 0 || allFailed || !canPreview) {
+  const activeSrc = uniqueSources[currentSrcIndex];
+
+  if (uniqueSources.length === 0 || allFailed || !activeSrc) {
     if (allowIframePreview) {
-      const normalizedFormat = (fileFormat || "").toLowerCase().trim();
+      const normalizedFormat = normalizePrimaryFormat(fileFormat);
       const fileId = extractGoogleDriveFileId(googleDriveLink ?? null);
       const isWorkspace =
-        googleDriveLink?.includes("/presentation/d/") ||
-        googleDriveLink?.includes("/document/d/") ||
-        googleDriveLink?.includes("/spreadsheets/d/");
-      if (fileId && (OFFICE_PREVIEW_FORMATS.includes(normalizedFormat) || isWorkspace)) {
+        googleDriveLink?.includes("/presentation/") ||
+        googleDriveLink?.includes("/document/") ||
+        googleDriveLink?.includes("/spreadsheets/");
+      if (fileId && !isFolder && (OFFICE_PREVIEW_FORMATS.includes(normalizedFormat) || isWorkspace)) {
         let previewUrl = `https://drive.google.com/file/d/${fileId}/preview`;
-        if (googleDriveLink?.includes("/presentation/d/")) {
+        if (googleDriveLink?.includes("/presentation/")) {
           previewUrl = `https://docs.google.com/presentation/d/${fileId}/preview`;
-        } else if (googleDriveLink?.includes("/document/d/")) {
+        } else if (googleDriveLink?.includes("/document/")) {
           previewUrl = `https://docs.google.com/document/d/${fileId}/preview`;
-        } else if (googleDriveLink?.includes("/spreadsheets/d/")) {
+        } else if (googleDriveLink?.includes("/spreadsheets/")) {
           previewUrl = `https://docs.google.com/spreadsheets/d/${fileId}/preview`;
         }
         return (
@@ -245,12 +263,22 @@ export const ProductThumbnail = ({
           : "bg-muted"
       } ${className}`}
     >
-      {!loaded && <div className="absolute inset-0">{fallbackLayer}</div>}
+      {!loaded && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 flex items-center justify-center bg-muted animate-pulse"
+        >
+          <span className="flex size-10 items-center justify-center rounded-xl bg-surface/70 ring-1 ring-border/50">
+            <IconComponent className={`h-5 w-5 opacity-45 ${config.color}`} />
+          </span>
+        </div>
+      )}
       <img
         ref={imgRef}
-        src={uniqueSources[currentSrcIndex]}
+        src={activeSrc}
         alt={`${title}${config.label && config.label !== "FILE" ? ` - ${config.label}` : ""}`}
         title={title}
+        referrerPolicy="no-referrer"
         className={`relative h-full w-full transition-opacity duration-200 ${
           isPortrait
             ? "object-contain rounded-md bg-white shadow-sm ring-1 ring-black/5"

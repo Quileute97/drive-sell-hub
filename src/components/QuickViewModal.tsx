@@ -86,10 +86,10 @@ export function QuickViewModal() {
           <div className="relative aspect-[16/9] sm:aspect-[4/3] min-w-0 overflow-hidden rounded-xl border border-border bg-muted sm:col-span-5">
             <ProductThumbnail
               googleDriveLink={product.google_drive_link}
-              thumbnailUrl={product.thumbnail_url ?? null}
+              thumbnailUrl={product.thumbnail_url || product.images?.[0] || null}
               fileFormat={product.file_format ?? ""}
               title={title}
-              size={600}
+              size={800}
               loading="eager"
               allowIframePreview={false}
             />

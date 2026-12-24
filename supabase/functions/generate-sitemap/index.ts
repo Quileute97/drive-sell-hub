@@ -48,17 +48,14 @@ function generateUrlXml(routePath: string, priority = '0.8', changefreq = 'weekl
 
 const coreStaticRoutes = [
   { path: '/', priority: '1.0', changefreq: 'daily' },
-  { path: '/about', priority: '0.8', changefreq: 'monthly' },
-  { path: '/how-it-works', priority: '0.8', changefreq: 'monthly' },
-  { path: '/seller-guide', priority: '0.8', changefreq: 'monthly' },
-  { path: '/search', priority: '0.8', changefreq: 'daily' },
-  { path: '/sellers', priority: '0.8', changefreq: 'weekly' },
-  { path: '/nguoi-ban', priority: '0.8', changefreq: 'weekly' },
-  { path: '/affiliate', priority: '0.8', changefreq: 'monthly' },
-  { path: '/guides', priority: '0.8', changefreq: 'weekly' },
-  { path: '/huong-dan', priority: '0.8', changefreq: 'weekly' },
-  { path: '/privacy-policy', priority: '0.4', changefreq: 'yearly' },
-  { path: '/terms-of-service', priority: '0.4', changefreq: 'yearly' },
+  { path: '/nguoi-ban', priority: '0.85', changefreq: 'weekly' },
+  { path: '/huong-dan', priority: '0.85', changefreq: 'weekly' },
+  { path: '/go/trading-tools', priority: '0.80', changefreq: 'monthly' },
+  { path: '/about', priority: '0.75', changefreq: 'monthly' },
+  { path: '/how-it-works', priority: '0.75', changefreq: 'monthly' },
+  { path: '/seller-guide', priority: '0.75', changefreq: 'monthly' },
+  { path: '/privacy-policy', priority: '0.40', changefreq: 'yearly' },
+  { path: '/terms-of-service', priority: '0.40', changefreq: 'yearly' },
 ]
 
 const popularTags = [
@@ -94,12 +91,20 @@ const guideSlugs = [
   'hoc-y-khoa-tu-zero',
   'viet-luan-van-tieng-anh-band-7',
   'de-thi-vao-10-cac-tinh-2026',
-  'hoc-y-khoa',
-  'luyen-thi-ielts',
-  'viet-luan-van',
-  'kinh-nghiem-mua-tai-lieu-online',
-  'tai-lieu-on-thi-vao-10',
 ]
+
+function normalizeSellerSlug(name: string | null | undefined, userId: string): string {
+  if (!name || !name.trim()) return userId
+  const slug = name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+  return slug || userId
+}
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -157,12 +162,12 @@ Deno.serve(async (req) => {
       urlEntries.push(generateUrlXml(`/huong-dan/${gSlug}`, '0.85', 'weekly', today))
     }
 
-    // 5. Sellers
+    // 5. Sellers (canonical slug, never UUID redirect)
     if (sellers && sellers.length > 0) {
       for (const seller of sellers) {
-        const sellerId = seller.user_id
+        const sellerSlug = normalizeSellerSlug(seller.full_name, seller.user_id)
         const lastmod = seller.updated_at ? new Date(seller.updated_at).toISOString().split('T')[0] : today
-        urlEntries.push(generateUrlXml(`/nguoi-ban/${sellerId}`, '0.70', 'weekly', lastmod))
+        urlEntries.push(generateUrlXml(`/nguoi-ban/${encodeURIComponent(sellerSlug)}`, '0.70', 'weekly', lastmod))
       }
     }
 

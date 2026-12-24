@@ -2,6 +2,7 @@ import { GUIDES } from "../data/guides";
 import { getPopularTagSlugs } from "../data/seoOverrides";
 import { getSellerSlug } from "../lib/sellerUtils";
 import { SITE_URL } from "../lib/seoHead";
+import { fixVietnameseEncoding } from "../lib/vietnameseText";
 
 interface EnvLike {
   SUPABASE_URL?: string | undefined;
@@ -304,7 +305,10 @@ export async function buildDynamicSitemapXml(env?: EnvLike): Promise<string | nu
     const uid = seller.user_id || seller.id;
     if (!uid) continue;
     if (activeSellerIds.size > 0 && !activeSellerIds.has(uid)) continue;
-    const sellerSlug = getSellerSlug({ full_name: seller.full_name, user_id: uid });
+    const sellerSlug = getSellerSlug({
+      full_name: seller.full_name ? fixVietnameseEncoding(seller.full_name) : null,
+      user_id: uid,
+    });
     if (!sellerSlug) continue;
     pushUnique(`/nguoi-ban/${encodeURIComponent(sellerSlug)}`, "0.70", "weekly", toIsoDate(seller.updated_at, today));
   }

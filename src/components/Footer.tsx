@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Mail, MapPin, ExternalLink } from "lucide-react";
+import { Mail, MapPin, ExternalLink, ShieldAlert } from "lucide-react";
 import { TelegramIcon } from "@/components/icons/TelegramIcon";
 import { supabase } from "@/integrations/supabase/client";
 import { Link } from "@/lib/router-compat";
@@ -189,7 +189,37 @@ export const Footer = ({
           </div>
         </div>
 
-        <div className="mt-10 border-t border-border pt-6 text-center text-xs text-muted-foreground">
+        {/* Copyright & DMCA Disclaimer */}
+        <div
+          role="note"
+          aria-label="Cảnh báo bản quyền"
+          className="mt-8 rounded-xl border border-amber-500/25 bg-amber-500/5 px-4 py-3.5 text-xs leading-relaxed text-muted-foreground"
+        >
+          <div className="flex items-start gap-2.5">
+            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+            <div className="space-y-1">
+              <p className="font-semibold text-foreground">
+                Cảnh báo bản quyền &amp; Miễn trừ trách nhiệm (DMCA)
+              </p>
+              <p className="text-pretty">
+                Salemylink.com là nền tảng trung gian kết nối người mua và người bán tài liệu số. Mọi tài liệu, ebook, khóa học được đăng tải bởi người bán và người bán chịu hoàn toàn trách nhiệm pháp lý về bản quyền nội dung. Nghiêm cấm đăng tải, sao chép hoặc phân phối lại trái phép các tác phẩm có bản quyền. Nếu bạn là chủ sở hữu bản quyền và phát hiện nội dung vi phạm, vui lòng gửi thông báo về{" "}
+                <a
+                  href="mailto:support@salemylink.com?subject=Y%C3%AAu%20c%E1%BA%A7u%20x%E1%BB%AD%20l%C3%BD%20b%E1%BA%A3n%20quy%E1%BB%81n%20(DMCA)"
+                  className="font-medium text-primary hover:underline"
+                >
+                  support@salemylink.com
+                </a>{" "}
+                để chúng tôi xác minh và gỡ bỏ trong vòng 24–48 giờ. Xem thêm tại{" "}
+                <Link to="/terms-of-service" className="font-medium text-primary hover:underline">
+                  Điều khoản dịch vụ
+                </Link>
+                .
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-6 border-t border-border pt-6 text-center text-xs text-muted-foreground">
           <p>&copy; {new Date().getFullYear()} {t("footer.allRightsReserved")}</p>
         </div>
       </div>

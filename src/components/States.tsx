@@ -10,21 +10,20 @@ import { cn } from "@/lib/utils";
 
 export const ProductCardSkeleton = () => (
   <div
-    className="flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card p-3 sm:p-4"
+    className="flex h-full flex-col overflow-hidden rounded-xl sm:rounded-2xl border border-border bg-card p-2.5 sm:p-3"
     aria-busy="true"
   >
-    <div className="aspect-4/3 w-full animate-pulse rounded-xl bg-muted" />
-    <div className="mt-3 flex gap-2">
+    <div className="aspect-[3/4] w-full animate-pulse rounded-lg bg-[#f1f5f9] dark:bg-muted" />
+    <div className="mt-2.5 flex gap-1.5">
       <div className="h-5 w-20 animate-pulse rounded-full bg-muted" />
       <div className="h-5 w-12 animate-pulse rounded-full bg-muted" />
     </div>
-    <div className="mt-2.5 h-4 w-11/12 animate-pulse rounded bg-muted" />
+    <div className="mt-2 h-4 w-11/12 animate-pulse rounded bg-muted" />
     <div className="mt-1.5 h-4 w-2/3 animate-pulse rounded bg-muted" />
-    <div className="mt-2.5 h-3.5 w-full animate-pulse rounded bg-muted" />
-    <div className="mt-1.5 h-3.5 w-4/5 animate-pulse rounded bg-muted" />
-    <div className="mt-auto flex items-center justify-between gap-2 border-t border-border pt-3">
-      <div className="h-5 w-24 animate-pulse rounded bg-muted" />
-      <div className="h-9 w-24 animate-pulse rounded-xl bg-muted" />
+    <div className="mt-2 hidden sm:block h-3.5 w-full animate-pulse rounded bg-muted" />
+    <div className="mt-auto flex items-center justify-between gap-2 border-t border-border pt-2.5">
+      <div className="h-5 w-20 animate-pulse rounded bg-muted" />
+      <div className="h-9 w-24 animate-pulse rounded-lg bg-muted" />
     </div>
   </div>
 );

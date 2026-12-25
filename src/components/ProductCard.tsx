@@ -96,8 +96,8 @@ export const ProductCard = ({
         className
       )}
     >
-      {/* Thumbnail 4:3 — high-clarity 800px source */}
-      <div className="relative aspect-[4/3] overflow-hidden rounded-t-xl sm:rounded-t-2xl bg-muted border-b border-border/50">
+      {/* Book / PDF Cover Stage 3:4 — 100% uncropped with light gray backdrop & book shadow */}
+      <div className="relative aspect-[3/4] overflow-hidden rounded-t-xl sm:rounded-t-2xl bg-[#f1f5f9] dark:bg-muted/60 border-b border-border/60">
         <Link to={`/san-pham/${product.slug}`} className="block h-full w-full">
           <div className="h-full w-full transition-transform duration-300 group-hover:scale-[1.02]">
             <ProductThumbnail
@@ -106,6 +106,7 @@ export const ProductCard = ({
               fileFormat={product.file_format ?? ""}
               title={`${title}${product.categories ? ` - ${product.categories.name}` : ""}`}
               size={800}
+              fitMode="book"
               loading={loading}
               fetchPriority={fetchPriority}
               allowIframePreview={false}
@@ -114,48 +115,39 @@ export const ProductCard = ({
         </Link>
 
         {discount > 0 ? (
-          <span className="pointer-events-none absolute left-2 top-2 sm:left-2.5 sm:top-2.5 inline-flex h-5 sm:h-6 items-center rounded-full bg-[var(--tint-danger-bg)]/95 px-2 text-[11px] sm:text-xs font-semibold text-[var(--status-danger)] ring-1 ring-border shadow-xs backdrop-blur-[2px]">
+          <span className="pointer-events-none absolute left-2 top-2 sm:left-2.5 sm:top-2.5 inline-flex h-5 sm:h-6 items-center rounded-full border border-red-300/80 bg-white/95 px-2 text-[11px] sm:text-xs font-semibold text-red-600 shadow-sm backdrop-blur-xs">
             -{discount}%
           </span>
         ) : hotRank ? (
-          <span className="pointer-events-none absolute left-2 top-2 sm:left-2.5 sm:top-2.5 inline-flex h-5 sm:h-6 items-center rounded-full bg-[var(--tint-warning-bg)]/95 px-2 text-[11px] sm:text-xs font-semibold text-[var(--status-warning)] ring-1 ring-border shadow-xs backdrop-blur-[2px]">
+          <span className="pointer-events-none absolute left-2 top-2 sm:left-2.5 sm:top-2.5 inline-flex h-5 sm:h-6 items-center rounded-full border border-amber-300/90 bg-white/95 px-2 text-[11px] sm:text-xs font-semibold text-amber-700 shadow-sm backdrop-blur-xs">
             #{hotRank} Hot
           </span>
         ) : product.read_only ? (
-          <span className="pointer-events-none absolute left-2 top-2 sm:left-2.5 sm:top-2.5 inline-flex h-5 sm:h-6 items-center rounded-full bg-[var(--tint-success-bg)]/95 px-2 text-[11px] sm:text-xs font-medium text-[var(--status-success)] ring-1 ring-border shadow-xs backdrop-blur-[2px]">
+          <span className="pointer-events-none absolute left-2 top-2 sm:left-2.5 sm:top-2.5 inline-flex h-5 sm:h-6 items-center rounded-full border border-emerald-500/40 bg-white/95 px-2 text-[11px] sm:text-xs font-semibold text-emerald-700 shadow-sm backdrop-blur-xs">
             Đọc online
           </span>
         ) : null}
 
         <WishlistButton productId={product.id} variant="floating" />
-
-        {/* Desktop hover spec preview strip */}
-        <div className="invisible pointer-events-none absolute inset-x-0 bottom-0 hidden border-t border-border bg-surface/95 px-3 py-1 opacity-0 backdrop-blur-xs transition-opacity duration-200 group-hover:visible group-hover:opacity-100 lg:block">
-          <p className="truncate text-[11px] font-medium text-foreground">
-            {formatLabel}
-            {product.file_size ? ` · ${product.file_size}` : ""} · {langLabel}
-          </p>
-        </div>
       </div>
 
-      {/* Card Body — compact, product-first across Mobile/Tablet/Desktop */}
-      <div className="flex min-w-0 flex-1 flex-col p-2.5 sm:p-3.5">
-        {!hideCategory && (product.categories || product.file_format) && (
-          <div className="mb-1.5 flex items-center gap-1.5 overflow-hidden">
-            {product.categories && (
-              <span className="inline-flex h-5 max-w-full items-center truncate rounded-full bg-secondary px-2 text-[11px] font-medium text-foreground">
-                <span className="truncate">{product.categories.name}</span>
-              </span>
-            )}
-            {product.file_format && (
-              <span className="hidden h-5 shrink-0 items-center rounded-full bg-muted px-2 text-[11px] font-medium text-muted-foreground sm:inline-flex">
-                {formatLabel}
-              </span>
-            )}
-          </div>
-        )}
+      {/* Card Body — compact & balanced below the 3:4 cover */}
+      <div className="flex min-w-0 flex-1 flex-col p-2.5 sm:p-3">
+        <div className="mb-1 flex flex-wrap items-center gap-1 overflow-hidden">
+          {!hideCategory && product.categories && (
+            <span className="inline-flex h-5 max-w-[65%] items-center truncate rounded-full bg-secondary px-2 text-[11px] font-medium text-foreground">
+              <span className="truncate">{product.categories.name}</span>
+            </span>
+          )}
+          <span className="inline-flex h-5 shrink-0 items-center rounded-full bg-muted px-1.5 text-[10px] sm:text-[11px] font-semibold text-muted-foreground">
+            {formatLabel}
+          </span>
+          <span className="hidden sm:inline-flex items-center text-[11px] text-muted-foreground truncate">
+            · {langLabel}
+          </span>
+        </div>
 
-        <h3 className="line-clamp-2 min-h-[2.35rem] sm:min-h-[2.5rem] min-w-0 break-words [overflow-wrap:anywhere] text-[13px] font-semibold leading-[1.35] text-pretty text-foreground transition-colors group-hover:text-primary sm:text-[15px] sm:leading-5">
+        <h3 className="line-clamp-2 min-h-[2.3rem] sm:min-h-[2.45rem] min-w-0 break-words [overflow-wrap:anywhere] text-[13px] font-semibold leading-[1.35] text-pretty text-foreground transition-colors group-hover:text-primary sm:text-[14.5px] sm:leading-[1.35]">
           <Link to={`/san-pham/${product.slug}`} className="inline focus-visible:underline">
             {title}
           </Link>
@@ -163,13 +155,13 @@ export const ProductCard = ({
 
         {/* Short description shown cleanly on Tablet/Desktop (2 lines), hidden on mobile for product density */}
         {summary.length > 0 && (
-          <p className="mt-1.5 hidden sm:line-clamp-2 break-words [overflow-wrap:anywhere] text-xs leading-[1.45] text-pretty text-muted-foreground">
+          <p className="mt-1 hidden sm:line-clamp-2 break-words [overflow-wrap:anywhere] text-xs leading-[1.4] text-pretty text-muted-foreground">
             {summary}
           </p>
         )}
 
         {/* Rating + Downloads compact row */}
-        <div className="mt-1.5 flex items-center justify-between gap-1.5 text-[11px] sm:text-xs text-muted-foreground">
+        <div className="mt-1 flex items-center justify-between gap-1.5 text-[11px] sm:text-xs text-muted-foreground">
           {(product.rating_count ?? 0) > 0 ? (
             <div className="flex min-w-0 items-center gap-1">
               <Star className="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0 fill-[var(--status-star)] text-[var(--status-star)]" />
@@ -192,10 +184,10 @@ export const ProductCard = ({
 
         {/* Seller row */}
         {!hideSeller && (product.profiles?.full_name || product.seller_id) && (
-          <div className="mt-1 flex items-center text-[11px] sm:text-xs text-muted-foreground">
+          <div className="mt-0.5 flex items-center text-[11px] sm:text-xs text-muted-foreground">
             <Link
               to={sellerHref}
-              className="inline-flex min-h-6 min-w-0 flex-1 items-center gap-1 font-medium text-foreground/85 hover:text-primary hover:underline"
+              className="inline-flex min-h-5 min-w-0 flex-1 items-center gap-1 font-medium text-foreground/85 hover:text-primary hover:underline"
             >
               <Store className="h-3 w-3 shrink-0 text-muted-foreground" />
               <span className="truncate">{sellerName}</span>
@@ -204,7 +196,7 @@ export const ProductCard = ({
         )}
 
         {/* Bottom bar: Price + Actions */}
-        <div className="mt-auto space-y-2 border-t border-border/80 pt-2.5">
+        <div className="mt-auto space-y-1.5 border-t border-border/80 pt-2">
           <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
             <div className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
               <span className="whitespace-nowrap text-sm sm:text-[15px] font-bold text-primary tabular-nums">

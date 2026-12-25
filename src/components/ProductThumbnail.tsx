@@ -35,6 +35,8 @@ interface ProductThumbnailProps {
   fetchPriority?: "high" | "low" | "auto" | undefined;
   /** Disable nested iframes inside cards by default for performance and accessibility */
   allowIframePreview?: boolean | undefined;
+  /** "book" renders 100% uncropped cover on a light gray stage with book shadow; "auto" adapts by orientation */
+  fitMode?: "auto" | "book" | undefined;
 }
 
 const normalizePrimaryFormat = (format: string | null | undefined): string => {
@@ -135,6 +137,7 @@ export const ProductThumbnail = ({
   loading = "lazy",
   fetchPriority = "auto",
   allowIframePreview = false,
+  fitMode = "auto",
 }: ProductThumbnailProps) => {
   const [currentSrcIndex, setCurrentSrcIndex] = useState(0);
   const [allFailed, setAllFailed] = useState(false);
@@ -255,20 +258,24 @@ export const ProductThumbnail = ({
     return <div className={`h-full w-full ${className}`}>{fallbackLayer}</div>;
   }
 
+  const useBookStage = fitMode === "book";
+
   return (
     <div
       className={`relative h-full w-full overflow-hidden ${
-        isPortrait
-          ? "bg-gradient-to-b from-muted/40 to-muted/80 p-1.5 sm:p-2"
-          : "bg-muted"
+        useBookStage
+          ? "flex items-center justify-center bg-[#f1f5f9] dark:bg-muted/60 p-2 sm:p-2.5"
+          : isPortrait
+            ? "bg-gradient-to-b from-muted/40 to-muted/80 p-1.5 sm:p-2"
+            : "bg-muted"
       } ${className}`}
     >
       {!loaded && (
         <div
           aria-hidden="true"
-          className="absolute inset-0 flex items-center justify-center bg-muted animate-pulse"
+          className="absolute inset-0 flex items-center justify-center bg-[#f1f5f9] dark:bg-muted animate-pulse"
         >
-          <span className="flex size-10 items-center justify-center rounded-xl bg-surface/70 ring-1 ring-border/50">
+          <span className="flex size-10 items-center justify-center rounded-xl bg-surface/80 ring-1 ring-border/50">
             <IconComponent className={`h-5 w-5 opacity-45 ${config.color}`} />
           </span>
         </div>
@@ -279,16 +286,18 @@ export const ProductThumbnail = ({
         alt={`${title}${config.label && config.label !== "FILE" ? ` - ${config.label}` : ""}`}
         title={title}
         referrerPolicy="no-referrer"
-        className={`relative h-full w-full transition-opacity duration-200 ${
-          isPortrait
-            ? "object-contain rounded-md bg-white shadow-sm ring-1 ring-black/5"
-            : "object-cover object-center"
+        className={`relative transition-opacity duration-200 ${
+          useBookStage
+            ? "max-h-full max-w-full h-auto w-auto object-contain rounded-[6px] bg-white shadow-[0_6px_16px_rgba(15,23,42,0.14)] ring-1 ring-black/10"
+            : isPortrait
+              ? "h-full w-full object-contain rounded-md bg-white shadow-sm ring-1 ring-black/5"
+              : "h-full w-full object-cover object-center"
         } ${loaded ? "opacity-100" : "opacity-0"}`}
         loading={loading}
         fetchPriority={fetchPriority}
         decoding="async"
         width={size}
-        height={Math.round(size * 0.75)}
+        height={useBookStage ? Math.round(size * 1.33) : Math.round(size * 0.75)}
         onLoad={(e) => {
           if (e.currentTarget.naturalWidth === 0) {
             handleError();

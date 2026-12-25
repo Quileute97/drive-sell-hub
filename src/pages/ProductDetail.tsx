@@ -773,49 +773,6 @@ export default function ProductDetail({
       )}
 
       <main className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8">
-        {/* Seller Owner Banner */}
-        {isOwner && (
-          <div className="mb-5 flex flex-col justify-between gap-4 rounded-2xl border border-primary/25 bg-secondary/50 p-4 sm:flex-row sm:items-center sm:p-5">
-            <div className="flex items-start gap-3 sm:items-center">
-              <div className="shrink-0 rounded-xl bg-primary/10 p-2.5 text-primary">
-                <Pencil className="h-5 w-5" />
-              </div>
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-bold text-foreground sm:text-base">
-                    Bạn là người bán tài liệu này
-                  </span>
-                  <Badge
-                    variant={
-                      product.status === "active" ? "default" : "secondary"
-                    }
-                    className="text-xs"
-                  >
-                    {product.status === "active" ? "Đang mở bán" : "Bản nháp"}
-                  </Badge>
-                </div>
-                <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
-                  Cập nhật mô tả, tiêu đề SEO, giá bán và link Google Drive bất cứ
-                  lúc nào.
-                </p>
-              </div>
-            </div>
-            <div className="flex shrink-0 items-center gap-2 self-end sm:self-center">
-              <Button
-                size="sm"
-                onClick={() => setIsEditing(true)}
-                className="gap-1.5"
-              >
-                <Pencil className="h-4 w-4" />
-                <span>Chỉnh sửa</span>
-              </Button>
-              <Button size="sm" variant="outline" asChild>
-                <Link to="/seller-dashboard">Quản lý kho</Link>
-              </Button>
-            </div>
-          </div>
-        )}
-
         {/* Breadcrumb */}
         <Breadcrumb
           items={[

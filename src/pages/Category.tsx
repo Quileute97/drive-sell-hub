@@ -24,7 +24,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { supabase } from "@/integrations/supabase/client";
-import { useNavigate, useParams, useSearchParams } from "@/lib/router-compat";
+import { Link, useNavigate, useParams, useSearchParams } from "@/lib/router-compat";
 import { getCategorySeo } from "@/data/seoOverrides";
 import {
   LANGUAGE_LABELS,
@@ -52,9 +52,11 @@ const PAGE_SIZE = 12;
 export default function Category({
   initialCategory,
   initialProducts,
+  initialTotalCount,
 }: {
   initialCategory?: CategoryInfo | null;
   initialProducts?: any[];
+  initialTotalCount?: number;
 }) {
   const { slug } = useParams();
   const navigate = useNavigate();
@@ -67,7 +69,7 @@ export default function Category({
     (initialProducts || []).slice(0, PAGE_SIZE)
   );
   const [totalCount, setTotalCount] = useState<number>(
-    initialProducts?.length || 0
+    initialTotalCount ?? initialProducts?.length ?? 0
   );
   const [loading, setLoading] = useState(!initialCategory);
   const [filtering, setFiltering] = useState(false);
@@ -497,73 +499,88 @@ export default function Category({
                   ))}
                 </div>
 
-                {totalPages > 1 && (
-                  <nav
-                    aria-label="Phân trang"
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-4 py-3"
-                  >
-                    <span className="text-xs sm:text-sm text-muted-foreground tabular-nums">
-                      Trang <strong>{filters.page}</strong> / {totalPages}
-                    </span>
+                {totalPages > 1 && (() => {
+                  const buildPageHref = (targetPage: number) => {
+                    const nextParams = serializeFiltersToSearchParams({
+                      ...filters,
+                      page: targetPage,
+                    });
+                    const qs = nextParams.toString();
+                    return `/danh-muc/${category.slug}${qs ? `?${qs}` : ""}`;
+                  };
 
-                    <div className="flex items-center gap-1.5">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        disabled={filters.page <= 1}
-                        onClick={() =>
-                          updateFilters({ page: Math.max(1, filters.page - 1) })
-                        }
-                        className="h-11 sm:h-10 px-3"
-                      >
-                        <ChevronLeft className="h-4 w-4 mr-1" />
-                        <span>Trước</span>
-                      </Button>
+                  return (
+                    <nav
+                      aria-label="Phân trang"
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-4 py-3"
+                    >
+                      <span className="text-xs sm:text-sm text-muted-foreground tabular-nums">
+                        Trang <strong>{filters.page}</strong> / {totalPages}
+                      </span>
 
-                      {Array.from({ length: totalPages })
-                        .slice(
-                          Math.max(0, filters.page - 3),
-                          Math.min(totalPages, filters.page + 2)
-                        )
-                        .map((_, idx) => {
-                          const start = Math.max(0, filters.page - 3);
-                          const pageNum = start + idx + 1;
-                          return (
-                            <Button
-                              key={pageNum}
-                              variant={
-                                pageNum === filters.page ? "default" : "outline"
-                              }
-                              size="sm"
-                              onClick={() => updateFilters({ page: pageNum })}
-                              className={
-                                pageNum === filters.page
-                                  ? "h-11 sm:h-10 min-w-11 sm:min-w-10 px-2.5 tabular-nums"
-                                  : "hidden sm:inline-flex sm:h-10 sm:min-w-10 px-2.5 tabular-nums"
-                              }
-                            >
-                              {pageNum}
-                            </Button>
-                          );
-                        })}
+                      <div className="flex items-center gap-1.5">
+                        {filters.page > 1 ? (
+                          <Button variant="outline" size="sm" asChild className="h-11 sm:h-10 px-3">
+                            <Link to={buildPageHref(Math.max(1, filters.page - 1))}>
+                              <ChevronLeft className="h-4 w-4 mr-1" />
+                              <span>Trước</span>
+                            </Link>
+                          </Button>
+                        ) : (
+                          <Button variant="outline" size="sm" disabled className="h-11 sm:h-10 px-3">
+                            <ChevronLeft className="h-4 w-4 mr-1" />
+                            <span>Trước</span>
+                          </Button>
+                        )}
 
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        disabled={filters.page >= totalPages}
-                        onClick={() =>
-                          updateFilters({
-                            page: Math.min(totalPages, filters.page + 1),
-                          })
-                        }
-                        className="h-11 sm:h-10 px-3"
-                      >
-                        <span>Sau</span>
-                        <ChevronRight className="h-4 w-4 ml-1" />
-                      </Button>
-                    </div>
-                  </nav>
-                )}
+                        {Array.from({ length: totalPages })
+                          .slice(
+                            Math.max(0, filters.page - 3),
+                            Math.min(totalPages, filters.page + 2)
+                          )
+                          .map((_, idx) => {
+                            const start = Math.max(0, filters.page - 3);
+                            const pageNum = start + idx + 1;
+                            const isCurrent = pageNum === filters.page;
+                            return (
+                              <Button
+                                key={pageNum}
+                                variant={isCurrent ? "default" : "outline"}
+                                size="sm"
+                                asChild
+                                className={
+                                  isCurrent
+                                    ? "h-11 sm:h-10 min-w-11 sm:min-w-10 px-2.5 tabular-nums"
+                                    : "hidden sm:inline-flex sm:h-10 sm:min-w-10 px-2.5 tabular-nums"
+                                }
+                              >
+                                <Link
+                                  to={buildPageHref(pageNum)}
+                                  aria-current={isCurrent ? "page" : undefined}
+                                >
+                                  {pageNum}
+                                </Link>
+                              </Button>
+                            );
+                          })}
+
+                        {filters.page < totalPages ? (
+                          <Button variant="outline" size="sm" asChild className="h-11 sm:h-10 px-3">
+                            <Link to={buildPageHref(Math.min(totalPages, filters.page + 1))}>
+                              <span>Sau</span>
+                              <ChevronRight className="h-4 w-4 ml-1" />
+                            </Link>
+                          </Button>
+                        ) : (
+                          <Button variant="outline" size="sm" disabled className="h-11 sm:h-10 px-3">
+                            <span>Sau</span>
+                            <ChevronRight className="h-4 w-4 ml-1" />
+                          </Button>
+                        )}
+                      </div>
+                    </nav>
+                  );
+                })()}
 
                 {/* SEO text block for crawlers */}
                 <div className="rounded-2xl border border-border bg-surface p-5 text-sm text-muted-foreground leading-relaxed">

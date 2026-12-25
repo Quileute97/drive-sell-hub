@@ -6,9 +6,22 @@ import { supabase } from "@/integrations/supabase/client";
 import { fixVietnameseEncoding } from "@/lib/vietnameseText";
 import { buildProductListItem } from "@/lib/productSchemaBuilder";
 
+const CATEGORY_PAGE_SIZE = 12;
+
 export const Route = createFileRoute("/danh-muc/$slug")({
-  loader: async ({ params }) => {
+  validateSearch: (search: Record<string, unknown>) => {
+    const rawPage = Number(search?.page);
+    return {
+      page: Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1,
+    };
+  },
+  loaderDeps: ({ search }) => ({ page: search.page }),
+  loader: async ({ params, deps }) => {
     try {
+      const page = deps?.page || 1;
+      const from = (page - 1) * CATEGORY_PAGE_SIZE;
+      const to = from + CATEGORY_PAGE_SIZE - 1;
+
       const { data: category } = await supabase
         .from("categories")
         .select("*")
@@ -20,19 +33,24 @@ export const Route = createFileRoute("/danh-muc/$slug")({
         return {
           category: null,
           products: [],
+          totalCount: 0,
+          page,
           name: null,
           description: null,
           items: [],
         };
       }
 
-      const { data: products } = await supabase
+      const { data: products, count } = await supabase
         .from("products")
-        .select("id, slug, title, short_description, description, price, original_price, rating_average, rating_count, download_count, view_count, google_drive_link, download_only_link, read_only, thumbnail_url, images, created_at, updated_at, file_format, file_size, tags, seller_id, profiles!products_seller_id_fkey(user_id, full_name, avatar_url, is_verified), categories(id, name, slug)")
+        .select(
+          "id, slug, title, short_description, description, price, original_price, rating_average, rating_count, download_count, view_count, google_drive_link, download_only_link, read_only, thumbnail_url, images, created_at, updated_at, file_format, file_size, tags, seller_id, profiles!products_seller_id_fkey(user_id, full_name, avatar_url, is_verified), categories(id, name, slug)",
+          { count: "exact" }
+        )
         .eq("status", "active")
         .eq("category_id", category.id)
         .order("created_at", { ascending: false })
-        .limit(24);
+        .range(from, to);
 
       return {
         category: {
@@ -41,6 +59,8 @@ export const Route = createFileRoute("/danh-muc/$slug")({
           description: category.description ? fixVietnameseEncoding(category.description) : null,
         },
         products: products || [],
+        totalCount: count ?? (products?.length || 0),
+        page,
         name: fixVietnameseEncoding(category.name),
         description: category.description ? fixVietnameseEncoding(category.description) : null,
         items: products || [],
@@ -49,6 +69,8 @@ export const Route = createFileRoute("/danh-muc/$slug")({
       return {
         category: null,
         products: [],
+        totalCount: 0,
+        page: 1,
         name: null,
         description: null,
         items: [],
@@ -128,5 +150,11 @@ export const Route = createFileRoute("/danh-muc/$slug")({
 
 function CategoryRoutePage() {
   const loaderData = Route.useLoaderData();
-  return <Category initialCategory={loaderData?.category} initialProducts={loaderData?.products} />;
+  return (
+    <Category
+      initialCategory={loaderData?.category}
+      initialProducts={loaderData?.products}
+      initialTotalCount={loaderData?.totalCount}
+    />
+  );
 }

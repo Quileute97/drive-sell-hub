@@ -14,6 +14,7 @@ interface RelatedProductsProps {
   categorySlug?: string | undefined;
   variant?: "section" | "sidebar" | undefined;
   limit?: number | undefined;
+  initialProducts?: ProductCardData[] | undefined;
 }
 
 const RELATED_SELECT = `
@@ -31,11 +32,19 @@ export const RelatedProducts = ({
   categorySlug,
   variant = "section",
   limit = 3,
+  initialProducts,
 }: RelatedProductsProps) => {
-  const [products, setProducts] = useState<ProductCardData[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [products, setProducts] = useState<ProductCardData[]>(() =>
+    (initialProducts || []).slice(0, limit)
+  );
+  const [loading, setLoading] = useState(!(initialProducts && initialProducts.length > 0));
 
   useEffect(() => {
+    if (initialProducts && initialProducts.length > 0) {
+      setProducts(initialProducts.slice(0, limit));
+      setLoading(false);
+      return;
+    }
     if (!categoryId) {
       setLoading(false);
       return;
@@ -74,7 +83,7 @@ export const RelatedProducts = ({
     return () => {
       cancelled = true;
     };
-  }, [categoryId, currentProductId, limit]);
+  }, [categoryId, currentProductId, limit, initialProducts]);
 
   if (loading || products.length === 0) {
     return null;

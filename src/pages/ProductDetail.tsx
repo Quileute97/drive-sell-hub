@@ -171,8 +171,10 @@ interface ProductDetailData {
 
 export default function ProductDetail({
   initialProduct,
+  initialRelatedProducts,
 }: {
   initialProduct?: ProductDetailData | any;
+  initialRelatedProducts?: any[];
 }) {
   const { slug } = useParams();
   const navigate = useNavigate();
@@ -1389,13 +1391,14 @@ export default function ProductDetail({
               )}
             </div>
 
-            {/* 3. Related Products (3 items in sticky right sidebar per Spec 3.3) */}
+            {/* 3. Related Products (SSR-hydrated internal links for SEO & discovery) */}
             <RelatedProducts
               variant="sidebar"
-              limit={3}
+              limit={6}
               categoryId={product.category_id}
               currentProductId={product.id}
               categorySlug={product.categories?.slug}
+              initialProducts={initialRelatedProducts}
             />
           </aside>
         </div>

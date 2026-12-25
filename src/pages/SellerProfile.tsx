@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import {
   Calendar,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ChevronUp,
   Download,
   ExternalLink,
@@ -56,6 +58,7 @@ interface StoreTagItem {
 }
 
 const DEFAULT_VISIBLE_TAGS = 24;
+const SELLER_PAGE_SIZE = 24;
 
 function normalizeTagKey(tag: string): string {
   return tag.trim().toLowerCase();
@@ -153,6 +156,8 @@ export default function SellerProfile({
 
   const rawTagParam = (searchParams.get("tag") || "").trim();
   const selectedTagKey = normalizeTagKey(rawTagParam);
+  const rawPage = Number(searchParams.get("page"));
+  const currentPage = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
 
   useEffect(() => {
     if (!sellerParam) {
@@ -258,6 +263,7 @@ export default function SellerProfile({
     setSearchParams(
       (prev) => {
         const next = new URLSearchParams(prev);
+        next.delete("page");
         if (!nextKey || nextKey === selectedTagKey) {
           next.delete("tag");
         } else {
@@ -271,11 +277,12 @@ export default function SellerProfile({
 
   const clearAllFilters = () => {
     setSearchQuery("");
-    if (selectedTagKey) {
+    if (selectedTagKey || currentPage > 1) {
       setSearchParams(
         (prev) => {
           const next = new URLSearchParams(prev);
           next.delete("tag");
+          next.delete("page");
           return next;
         },
         { replace: true }
@@ -751,19 +758,114 @@ export default function SellerProfile({
                 </Button>
               }
             />
-          ) : (
-            <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 md:grid-cols-3 xl:grid-cols-4 lg:gap-4">
-              {filteredAndSortedProducts.map((product, index) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  hideSeller
-                  loading={index < 3 ? "eager" : "lazy"}
-                  fetchPriority={index < 2 ? "high" : "auto"}
-                />
-              ))}
-            </div>
-          )}
+          ) : (() => {
+            const totalPages = Math.max(
+              1,
+              Math.ceil(filteredAndSortedProducts.length / SELLER_PAGE_SIZE)
+            );
+            const safePage = Math.min(currentPage, totalPages);
+            const startIdx = (safePage - 1) * SELLER_PAGE_SIZE;
+            const paginatedProducts = filteredAndSortedProducts.slice(
+              startIdx,
+              startIdx + SELLER_PAGE_SIZE
+            );
+
+            const buildSellerPageHref = (targetPage: number) => {
+              const next = new URLSearchParams();
+              if (selectedTagLabel) next.set("tag", selectedTagLabel);
+              if (targetPage > 1) next.set("page", String(targetPage));
+              const qs = next.toString();
+              return `/nguoi-ban/${sellerSlug}${qs ? `?${qs}` : ""}`;
+            };
+
+            return (
+              <div className="space-y-5">
+                <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 md:grid-cols-3 xl:grid-cols-4 lg:gap-4">
+                  {paginatedProducts.map((product, index) => (
+                    <ProductCard
+                      key={product.id}
+                      product={product}
+                      hideSeller
+                      loading={index < 4 ? "eager" : "lazy"}
+                      fetchPriority={index < 2 ? "high" : "auto"}
+                    />
+                  ))}
+                </div>
+
+                {totalPages > 1 && (
+                  <nav
+                    aria-label="Phân trang cửa hàng"
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-4 py-3"
+                  >
+                    <span className="text-xs sm:text-sm text-muted-foreground tabular-nums">
+                      Trang <strong>{safePage}</strong> / {totalPages}
+                    </span>
+
+                    <div className="flex items-center gap-1.5">
+                      {safePage > 1 ? (
+                        <Button variant="outline" size="sm" asChild className="h-10 px-3">
+                          <Link to={buildSellerPageHref(safePage - 1)}>
+                            <ChevronLeft className="h-4 w-4 mr-1" />
+                            <span>Trước</span>
+                          </Link>
+                        </Button>
+                      ) : (
+                        <Button variant="outline" size="sm" disabled className="h-10 px-3">
+                          <ChevronLeft className="h-4 w-4 mr-1" />
+                          <span>Trước</span>
+                        </Button>
+                      )}
+
+                      {Array.from({ length: totalPages })
+                        .slice(
+                          Math.max(0, safePage - 3),
+                          Math.min(totalPages, safePage + 2)
+                        )
+                        .map((_, idx) => {
+                          const start = Math.max(0, safePage - 3);
+                          const pageNum = start + idx + 1;
+                          const isCurrent = pageNum === safePage;
+                          return (
+                            <Button
+                              key={pageNum}
+                              variant={isCurrent ? "default" : "outline"}
+                              size="sm"
+                              asChild
+                              className={
+                                isCurrent
+                                  ? "h-10 min-w-10 px-2.5 tabular-nums"
+                                  : "hidden sm:inline-flex h-10 min-w-10 px-2.5 tabular-nums"
+                              }
+                            >
+                              <Link
+                                to={buildSellerPageHref(pageNum)}
+                                aria-current={isCurrent ? "page" : undefined}
+                              >
+                                {pageNum}
+                              </Link>
+                            </Button>
+                          );
+                        })}
+
+                      {safePage < totalPages ? (
+                        <Button variant="outline" size="sm" asChild className="h-10 px-3">
+                          <Link to={buildSellerPageHref(safePage + 1)}>
+                            <span>Sau</span>
+                            <ChevronRight className="h-4 w-4 ml-1" />
+                          </Link>
+                        </Button>
+                      ) : (
+                        <Button variant="outline" size="sm" disabled className="h-10 px-3">
+                          <span>Sau</span>
+                          <ChevronRight className="h-4 w-4 ml-1" />
+                        </Button>
+                      )}
+                    </div>
+                  </nav>
+                )}
+              </div>
+            );
+          })()}
         </section>
       </main>
 

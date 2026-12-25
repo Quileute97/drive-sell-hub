@@ -5,7 +5,7 @@
 ## Cấu trúc nội dung chính
 - **Trang chủ**: https://salemylink.com/
 - **Gian hàng người bán (Storefront theo chuyên mục & tag riêng)**: https://salemylink.com/nguoi-ban
-- **Danh mục sản phẩm**: https://salemylink.com/danh-muc/tai-lieu-hoc-tap, https://salemylink.com/danh-muc/ebook-sach-dien-tu, https://salemylink.com/danh-muc/khoa-hoc-online
+- **Danh mục sản phẩm**: https://salemylink.com/danh-muc/tai-lieu-hoc-tap, https://salemylink.com/danh-muc/ebook-sach, https://salemylink.com/danh-muc/khoa-hoc-online
 - **Tài liệu theo Tag**: https://salemylink.com/tag/ielts, https://salemylink.com/tag/y%20khoa
 - **Cẩm nang & Hướng dẫn**: https://salemylink.com/huong-dan
 
@@ -14,7 +14,7 @@
 - [Trang chủ / Home](https://salemylink.com/)
 - [Danh sách người bán & Gian hàng](https://salemylink.com/nguoi-ban)
 - [Danh mục Tài liệu học tập](https://salemylink.com/danh-muc/tai-lieu-hoc-tap)
-- [Danh mục Ebook & Sách điện tử](https://salemylink.com/danh-muc/ebook-sach-dien-tu)
+- [Danh mục Ebook & Sách điện tử](https://salemylink.com/danh-muc/ebook-sach)
 - [Danh mục Khóa học Online](https://salemylink.com/danh-muc/khoa-hoc-online)
 - [Tag sản phẩm IELTS](https://salemylink.com/tag/ielts)
 - [Cẩm nang & Hướng dẫn](https://salemylink.com/huong-dan)

@@ -39,13 +39,33 @@ export const Route = createFileRoute("/san-pham/$slug")({
       const seller = (data as any).profiles;
       const category = (data as any).categories;
 
-      // Fetch approved reviews & aggregate ratings for JSON-LD structured data
-      const { ratingValue, reviewCount, reviews } = await getProductReviewData(
-        data.id,
-        Number(data.rating_average) || 0,
-        Number(data.rating_count) || 0,
-        5
-      );
+      // Fetch approved reviews & related products in parallel for SSR SEO & internal linking
+      const [{ ratingValue, reviewCount, reviews }, relatedRes] = await Promise.all([
+        getProductReviewData(
+          data.id,
+          Number(data.rating_average) || 0,
+          Number(data.rating_count) || 0,
+          5
+        ),
+        data.category_id
+          ? supabase
+              .from("products")
+              .select(
+                "id, slug, title, short_description, price, original_price, thumbnail_url, images, google_drive_link, download_only_link, read_only, download_count, view_count, rating_average, rating_count, file_format, file_size, tags, seller_id, profiles!products_seller_id_fkey(user_id, full_name, avatar_url, is_verified), categories(id, name, slug)"
+              )
+              .eq("status", "active")
+              .eq("category_id", data.category_id)
+              .neq("id", data.id)
+              .order("download_count", { ascending: false })
+              .limit(6)
+          : Promise.resolve({ data: [] as any[] }),
+      ]);
+
+      const relatedProducts = ((relatedRes as any)?.data || []).map((p: any) => ({
+        ...p,
+        thumbnail_url: sanitizeImageUrl(p.thumbnail_url),
+        images: sanitizeImageArray(p.images),
+      }));
 
       const plainDescription = (data.description || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
       const cleanThumbnail = sanitizeImageUrl(data.thumbnail_url);
@@ -83,6 +103,7 @@ export const Route = createFileRoute("/san-pham/$slug")({
         fileSize: data.file_size || null,
         createdAt: data.created_at,
         updatedAt: data.updated_at,
+        relatedProducts,
       };
     } catch (err) {
       if (isRedirect(err)) throw err;
@@ -289,5 +310,10 @@ export const Route = createFileRoute("/san-pham/$slug")({
 
 function ProductRoutePage() {
   const loaderData = Route.useLoaderData();
-  return <ProductDetail initialProduct={loaderData} />;
+  return (
+    <ProductDetail
+      initialProduct={loaderData}
+      initialRelatedProducts={(loaderData as any)?.relatedProducts}
+    />
+  );
 }

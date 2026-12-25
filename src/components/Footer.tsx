@@ -12,9 +12,9 @@ export const TELEGRAM_COMMUNITY_URL = "https://t.me/+2ZkLgrmVJgBkMGM1";
 const FALLBACK_FOOTER_CATEGORIES = [
   { id: "cat-1", name: "Tài liệu học tập", slug: "tai-lieu-hoc-tap" },
   { id: "cat-2", name: "Khóa học Online", slug: "khoa-hoc-online" },
-  { id: "cat-3", name: "Ebook - Sách điện tử", slug: "ebook-sach-dien-tu" },
-  { id: "cat-4", name: "Source Code & Lập trình", slug: "source-code-lap-trinh" },
-  { id: "cat-5", name: "Đồ họa & Thiết kế", slug: "do-hoa-thiet-ke" },
+  { id: "cat-3", name: "Ebook - Sách", slug: "ebook-sach" },
+  { id: "cat-4", name: "Source Code", slug: "source-code" },
+  { id: "cat-5", name: "Template & Thiết kế", slug: "template-thiet-ke" },
 ];
 
 export const Footer = ({

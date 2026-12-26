@@ -9,6 +9,7 @@ export const Route = createFileRoute("/search")({
       description: "Tìm kiếm ebook, tài liệu, khóa học trên Salemylink.",
       path: "/search",
       noindex: true,
+      follow: true,
     }),
   component: SearchProducts,
 });

@@ -10,7 +10,11 @@ const CATEGORY_PAGE_SIZE = 12;
 
 export const Route = createFileRoute("/danh-muc/$slug")({
   validateSearch: (search: Record<string, unknown>) => {
-    const rawPage = Number(search?.page);
+    const rawVal =
+      typeof search?.page === "string"
+        ? search.page.replace(/^"+|"+$/g, "")
+        : search?.page;
+    const rawPage = Number(rawVal);
     return {
       page: Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1,
     };

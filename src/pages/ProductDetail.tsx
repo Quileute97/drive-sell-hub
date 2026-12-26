@@ -1276,7 +1276,7 @@ export default function ProductDetail({
                     {product.tags.map((tag, index) => (
                       <Link
                         key={index}
-                        to={`/tag/${encodeURIComponent(tag)}`}
+                        to={`/tag/${encodeURIComponent(tag.trim().toLowerCase())}`}
                         className="inline-flex min-h-11 sm:min-h-8 items-center rounded-full border border-border bg-surface px-3 py-1 sm:px-2.5 sm:py-0.5 text-xs text-foreground hover:bg-button-hover hover:text-primary transition-colors"
                       >
                         #{tag}

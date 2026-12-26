@@ -41,6 +41,15 @@ export const Route = createFileRoute("/huong-dan/$slug")({
     const publishedTime = `${guide.createdAt || guide.updatedAt}T00:00:00+07:00`;
     const modifiedTime = `${guide.updatedAt}T00:00:00+07:00`;
 
+    const wordCount = [
+      guide.intro,
+      ...guide.sections.map((s) => `${s.heading} ${s.body} ${(s.items || []).join(" ")}`),
+    ]
+      .join(" ")
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean).length;
+
     const articleSchema = {
       "@type": "Article",
       "@id": `${SITE_URL}${path}#article`,
@@ -50,6 +59,7 @@ export const Route = createFileRoute("/huong-dan/$slug")({
       dateModified: modifiedTime,
       url: `${SITE_URL}${path}`,
       inLanguage: "vi-VN",
+      wordCount,
       isPartOf: {
         "@type": "WebSite",
         "@id": `${SITE_URL}/#website`,
@@ -80,6 +90,25 @@ export const Route = createFileRoute("/huong-dan/$slug")({
     };
 
     const structuredData: object[] = [breadcrumb, articleSchema];
+
+    // Add HowTo schema for step-by-step instructional guides
+    if (guide.sections && guide.sections.length >= 2) {
+      structuredData.push({
+        "@type": "HowTo",
+        "@id": `${SITE_URL}${path}#howto`,
+        name: guide.title,
+        description: guide.description,
+        inLanguage: "vi-VN",
+        image: `${SITE_URL}/og-image.png`,
+        step: guide.sections.map((section, idx) => ({
+          "@type": "HowToStep",
+          position: idx + 1,
+          name: section.heading,
+          text: [section.body, ...(section.items || [])].filter(Boolean).join(" ").slice(0, 400),
+          url: `${SITE_URL}${path}#section-${idx + 1}`,
+        })),
+      });
+    }
 
     if (guide.faq && guide.faq.length > 0) {
       structuredData.push({

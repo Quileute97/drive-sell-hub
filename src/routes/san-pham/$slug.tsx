@@ -1,7 +1,7 @@
 import { createFileRoute, isRedirect, redirect } from "@tanstack/react-router";
 import ProductDetail from "@/pages/ProductDetail";
 import { supabase } from "@/integrations/supabase/client";
-import { buildHead, SITE_URL } from "@/lib/seoHead";
+import { buildHead, cleanSeoText, SITE_URL } from "@/lib/seoHead";
 import { fixVietnameseEncoding } from "@/lib/vietnameseText";
 import { getProductReviewData } from "@/lib/reviews";
 import { buildProductSchema, cleanSchemaName } from "@/lib/productSchemaBuilder";
@@ -128,33 +128,38 @@ export const Route = createFileRoute("/san-pham/$slug")({
         ? "Miễn phí"
         : new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(loaderData.price);
 
-    // Unique Title for every product (SERP-friendly length; full title preserved in ogTitle)
-    const customTitle = loaderData.metaTitle;
+    // Unique Title for every product (SERP-friendly length, stripped of stray leading quotes & unclosed parentheses)
+    const cleanNameForMeta = cleanSeoText(loaderData.name);
+    const customTitle = loaderData.metaTitle ? cleanSeoText(loaderData.metaTitle) : null;
     const rawFullTitle = customTitle && customTitle.length >= 15
       ? (customTitle.includes("Salemylink") ? customTitle : `${customTitle} | Salemylink`)
-      : `${loaderData.name} - ${formattedPrice} | Salemylink`;
+      : `${cleanNameForMeta} - ${formattedPrice} | Salemylink`;
 
     const clampTitleForSerp = (raw: string): string => {
-      if (raw.length <= 68) return raw;
+      const cleaned = cleanSeoText(raw);
+      if (cleaned.length <= 68) return cleaned;
       const suffix = " | Salemylink";
-      const base = raw.endsWith(suffix) ? raw.slice(0, -suffix.length) : raw;
+      const base = cleaned.endsWith(suffix) ? cleaned.slice(0, -suffix.length) : cleaned;
       const maxBase = 68 - suffix.length;
       if (base.length <= maxBase) return `${base}${suffix}`;
       const cut = base.slice(0, maxBase - 1);
       const lastSpace = cut.lastIndexOf(" ");
-      const trimmed = lastSpace > Math.floor(maxBase * 0.6) ? cut.slice(0, lastSpace) : cut;
-      return `${trimmed.replace(/[-–—,:;\s]+$/, "")}…${suffix}`;
+      let trimmed = lastSpace > Math.floor(maxBase * 0.6) ? cut.slice(0, lastSpace) : cut;
+      // Strip any unclosed parenthetical fragment like "(FDE" or trailing punctuation/quotes
+      trimmed = trimmed.replace(/\s*\([^)]*$/, "").replace(/[\s\-–—,:;(["'“”]+$/, "").trim();
+      return `${trimmed}…${suffix}`;
     };
     const title = clampTitleForSerp(rawFullTitle);
 
-    // Unique Meta Description for every product
+    // Unique Meta Description for every product (clean leading ellipsis/quotes, complete sentence preferred)
     const categoryInfo = loaderData.categoryName ? ` (${loaderData.categoryName})` : "";
     const formatInfo = loaderData.fileFormat ? ` định dạng ${loaderData.fileFormat}` : "";
-    const customDesc = loaderData.metaDescription || loaderData.shortDescription;
+    const rawCustomDesc = loaderData.metaDescription || loaderData.shortDescription;
+    const customDesc = rawCustomDesc ? cleanSeoText(rawCustomDesc) : "";
     const desc =
       customDesc && customDesc.length >= 20
-        ? `${customDesc} — Tải ngay tại Salemylink.`
-        : `${loaderData.name}${categoryInfo}${formatInfo}. Giao dịch an toàn, tải xuống ngay sau khi thanh toán qua Google Drive trên Salemylink.`;
+        ? customDesc
+        : `${cleanNameForMeta}${categoryInfo}${formatInfo}. Giao dịch an toàn, tải xuống ngay sau khi thanh toán qua Google Drive trên Salemylink.`;
 
     const defaultValidFrom = safeIsoDate(Date.now() - 30 * 24 * 60 * 60 * 1000);
     const validFrom = safeIsoDate(loaderData.createdAt, defaultValidFrom);

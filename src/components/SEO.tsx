@@ -179,9 +179,9 @@ export const SEO = ({
 
     if (!noindex) {
       upsertLink('canonical', canonicalUrl);
-      upsertLink('alternate', canonicalUrl, 'vi');
-      upsertLink('alternate', canonicalUrl, 'vi-VN');
-      upsertLink('alternate', canonicalUrl, 'x-default');
+      document.head
+        .querySelectorAll('link[rel="alternate"][hreflang]')
+        .forEach((el) => el.remove());
     } else {
       document.head
         .querySelectorAll('link[rel="canonical"], link[rel="alternate"][hreflang]')

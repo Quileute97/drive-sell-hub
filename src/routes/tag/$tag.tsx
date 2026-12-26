@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import TagProducts from "@/pages/TagProducts";
 import { getTagSeo, hasTagOverride } from "@/data/seoOverrides";
 import { buildHead, SITE_URL } from "@/lib/seoHead";
@@ -17,6 +17,17 @@ function buildTagVariants(raw: string): string[] {
 }
 
 export const Route = createFileRoute("/tag/$tag")({
+  beforeLoad: ({ params }) => {
+    const decoded = decodeURIComponent(params.tag || "").trim();
+    const canonicalTag = decoded.toLowerCase();
+    if (decoded && decoded !== canonicalTag) {
+      throw redirect({
+        to: "/tag/$tag",
+        params: { tag: canonicalTag },
+        statusCode: 301,
+      });
+    }
+  },
   loader: async ({ params }) => {
     try {
       const decoded = decodeURIComponent(params.tag || "").trim();
@@ -35,7 +46,7 @@ export const Route = createFileRoute("/tag/$tag")({
     }
   },
   head: ({ params, loaderData }) => {
-    const tag = decodeURIComponent(params.tag || "").trim();
+    const tag = decodeURIComponent(params.tag || "").trim().toLowerCase();
     const seo = getTagSeo(tag);
     const path = `/tag/${encodeURIComponent(tag)}`;
     const items = loaderData?.items ?? [];

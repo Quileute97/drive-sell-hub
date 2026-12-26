@@ -17,14 +17,27 @@ import { useMemo, useCallback, forwardRef, type ComponentProps, type ReactNode }
 
 // ---------- shared URL parsing ----------
 
-function parseTo(to: string): { pathname: string; search?: Record<string, string> | undefined; hash?: string | undefined } {
+function parseSearchString(searchStr: string): Record<string, string | number> {
+  const out: Record<string, string | number> = {};
+  new URLSearchParams(searchStr).forEach((v, k) => {
+    // Coerce pure integer "page" to number so TanStack Router serializes ?page=2 instead of ?page=%222%22
+    if (k === "page" && /^\d+$/.test(v)) {
+      out[k] = Number(v);
+    } else {
+      out[k] = v;
+    }
+  });
+  return out;
+}
+
+function parseTo(to: string): { pathname: string; search?: Record<string, string | number> | undefined; hash?: string | undefined } {
   const [beforeHash = "", hashStr] = (to ?? "").split("#");
   const [pathname, searchStr] = beforeHash.split("?");
   return {
     // react-router keeps the current path for search-only ("?a=1") and
     // hash-only ("#section") targets; TanStack's "." means current route.
     pathname: pathname || ".",
-    search: searchStr ? Object.fromEntries(new URLSearchParams(searchStr)) : undefined,
+    search: searchStr ? parseSearchString(searchStr) : undefined,
     hash: hashStr || undefined,
   };
 }
@@ -103,8 +116,10 @@ export function useSearchParams(): [URLSearchParams, (init: URLSearchParams | Re
           : init instanceof URLSearchParams
             ? init
             : new URLSearchParams(init);
-      const searchObj: Record<string, string> = {};
-      next.forEach((v, k) => { searchObj[k] = v; });
+      const searchObj: Record<string, string | number> = {};
+      next.forEach((v, k) => {
+        searchObj[k] = k === "page" && /^\d+$/.test(v) ? Number(v) : v;
+      });
       nav({
         to: live.pathname,
         search: searchObj as never,

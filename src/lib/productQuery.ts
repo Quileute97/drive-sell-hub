@@ -129,7 +129,8 @@ export function parseFiltersFromSearchParams(
       ? rawSort
       : "newest";
 
-  const rawPage = parseInt(searchParams.get("page") || "1", 10);
+  const rawPageStr = (searchParams.get("page") || "1").replace(/^"+|"+$/g, "");
+  const rawPage = parseInt(rawPageStr, 10);
   const page = Number.isFinite(rawPage) && rawPage > 0 ? rawPage : 1;
 
   return {

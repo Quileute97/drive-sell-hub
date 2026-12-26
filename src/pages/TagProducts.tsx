@@ -229,7 +229,7 @@ export default function TagProducts({
                 {relatedTags.map((relTag) => (
                   <Link
                     key={relTag}
-                    to={`/tag/${encodeURIComponent(relTag)}`}
+                    to={`/tag/${encodeURIComponent(relTag.trim().toLowerCase())}`}
                     className="inline-flex min-h-11 sm:min-h-8 items-center rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-foreground hover:bg-button-hover hover:text-primary transition-colors"
                   >
                     #{relTag}

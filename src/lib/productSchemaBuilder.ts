@@ -35,7 +35,13 @@ export function normalizeProductName(
   }
 
   const decoded = decodeHtmlEntities(rawName);
-  let name = fixVietnameseEncoding(decoded).trim().replace(/[\r\n\t\s]+/g, " ");
+  let name = fixVietnameseEncoding(decoded)
+    .trim()
+    .replace(/[\r\n\t\s]+/g, " ")
+    .replace(/^(?:\.{2,}|…)+\s*/, "")
+    .replace(/^["'“”«»`]+/, "")
+    .replace(/["'“”«»`]+$/, "")
+    .trim();
 
   // Loại bỏ prefix format phổ biến trong product name
   name = name.replace(/^\[(PDF|EBOOK|PDF Ebook|Khóa học|Ebook|Course|Course Materials|Document|Tài liệu|Source Code|Template)\]\s*/i, "");
@@ -87,7 +93,11 @@ export function cleanSchemaDescription(
     .replace(/[\r\n\t\s]+/g, " ")
     .trim();
 
-  const clean = fixVietnameseEncoding(stripped);
+  const clean = fixVietnameseEncoding(stripped)
+    .replace(/^(?:\.{2,}|…)+\s*/, "")
+    .replace(/^["'“”«»`]+/, "")
+    .replace(/["'“”«»`]+$/, "")
+    .trim();
   if (clean.length < 20) {
     return clean.length > 0 ? `${clean} — ${fallback}` : fallback;
   }

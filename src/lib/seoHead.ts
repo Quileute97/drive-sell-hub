@@ -12,6 +12,7 @@ export interface HeadInput {
   image?: string | undefined;
   type?: "website" | "article" | "product" | undefined;
   noindex?: boolean | undefined;
+  follow?: boolean | undefined;
   ogTitle?: string | undefined;
   ogDescription?: string | undefined;
   twTitle?: string | undefined;
@@ -25,15 +26,43 @@ export interface HeadInput {
   currency?: string | undefined;
 }
 
-const clamp = (raw: string, maxLen = 160): string => {
-  const normalized = (raw || "").replace(/\s+/g, " ").trim();
+/**
+ * Strip leading/trailing stray quotes, leading ellipsis, and normalize whitespace
+ * so meta titles & descriptions never start with `"`, `...`, or broken fragments.
+ */
+export function cleanSeoText(raw: string): string {
+  return (raw || "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/^(?:\.{2,}|…)+\s*/, "")
+    .replace(/^["'“”«»`]+/, "")
+    .replace(/["'“”«»`]+$/, "")
+    .trim();
+}
+
+const clamp = (raw: string, maxLen = 158): string => {
+  const normalized = cleanSeoText(raw);
   if (normalized.length <= maxLen) return normalized;
-  const sliced = normalized.slice(0, maxLen - 3);
-  const lastSpace = sliced.lastIndexOf(" ");
-  if (lastSpace > Math.floor(maxLen * 0.6)) {
-    return `${sliced.slice(0, lastSpace)}...`;
+
+  const sliced = normalized.slice(0, maxLen);
+
+  // Prefer ending on a complete sentence boundary (. ! ?) in the second half of the limit
+  const sentenceEnd = Math.max(
+    sliced.lastIndexOf(". "),
+    sliced.lastIndexOf("! "),
+    sliced.lastIndexOf("? "),
+  );
+  if (sentenceEnd >= Math.floor(maxLen * 0.55)) {
+    return sliced.slice(0, sentenceEnd + 1).trim();
   }
-  return `${sliced}...`;
+
+  // Otherwise cut cleanly at a word boundary, stripping dangling punctuation or unclosed parentheses
+  const cut = normalized.slice(0, maxLen - 1);
+  const lastSpace = cut.lastIndexOf(" ");
+  let base = lastSpace > Math.floor(maxLen * 0.6) ? cut.slice(0, lastSpace) : cut;
+  base = base.replace(/\s*\([^)]*$/, "").replace(/[\s\-–—,:;(["'“”]+$/, "").trim();
+  return `${base}…`;
 };
 
 export function buildHead(input: HeadInput) {
@@ -45,6 +74,7 @@ export function buildHead(input: HeadInput) {
     image = DEFAULT_IMAGE,
     type = "website",
     noindex = false,
+    follow = false,
     ogTitle,
     ogDescription,
     twTitle,
@@ -58,15 +88,18 @@ export function buildHead(input: HeadInput) {
     currency = "VND",
   } = input;
 
-  const fullTitle = title.includes("Salemylink") ? title : `${title} | Salemylink`;
+  const cleanTitle = cleanSeoText(title);
+  const fullTitle = cleanTitle.includes("Salemylink") ? cleanTitle : `${cleanTitle} | Salemylink`;
   const cleanPath = path === "/" ? "" : `/${path.replace(/^\/+|\/+$/g, "")}`;
   const canonical = `${SITE_URL}${cleanPath || "/"}`;
   const desc = clamp(description);
-  const socialTitle = ogTitle || fullTitle;
+  const socialTitle = ogTitle ? cleanSeoText(ogTitle) : fullTitle;
   const socialDesc = clamp(ogDescription || description);
   const twitterDesc = clamp(twDescription || ogDescription || description);
   const robots = noindex
-    ? "noindex, nofollow"
+    ? follow
+      ? "noindex, follow"
+      : "noindex, nofollow"
     : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
 
   // Base Meta Tags
@@ -122,14 +155,11 @@ export function buildHead(input: HeadInput) {
     });
   }
 
-  // Canonical and Hreflang Alternate Links (only for indexable pages)
+  // Canonical link (omit redundant self-same hreflang alternates on single-URL Vietnamese site)
   const links: Array<Record<string, string>> = [];
 
   if (!noindex) {
     links.push({ rel: "canonical", href: canonical });
-    links.push({ rel: "alternate", hrefLang: "vi", href: canonical });
-    links.push({ rel: "alternate", hrefLang: "vi-VN", href: canonical });
-    links.push({ rel: "alternate", hrefLang: "x-default", href: canonical });
   }
 
   const head: {

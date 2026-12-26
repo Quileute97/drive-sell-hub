@@ -133,7 +133,7 @@ export default function Category({
   useEffect(() => {
     if (!category?.id) return;
 
-    const isDefaultState =
+    const isPurePaginatedDefault =
       !filters.q &&
       filters.minPrice === 0 &&
       filters.maxPrice === MAX_PRICE_SLIDER &&
@@ -141,11 +141,15 @@ export default function Category({
       !filters.hasImage &&
       !filters.freeOnly &&
       filters.lang === "all" &&
-      filters.sort === "newest" &&
-      filters.page === 1;
+      filters.sort === "newest";
 
-    // Preserve SSR-hydrated first page immediately while still fetching accurate total count if needed
-    if (isDefaultState && initialCategory?.id === category.id && initialProducts && initialProducts.length > 0 && initialProducts.length < 24) {
+    // Preserve SSR-hydrated page immediately (for page 1, 2, 3...) without resetting to page 1
+    if (
+      isPurePaginatedDefault &&
+      initialCategory?.id === category.id &&
+      initialProducts &&
+      initialProducts.length > 0
+    ) {
       setProducts(
         initialProducts.slice(0, PAGE_SIZE).map((p: any) => ({
           ...p,
@@ -153,7 +157,7 @@ export default function Category({
           images: sanitizeImageArray(p.images),
         }))
       );
-      setTotalCount(initialProducts.length);
+      setTotalCount(initialTotalCount ?? initialProducts.length);
       setFiltering(false);
       setError(false);
       return;
@@ -190,7 +194,7 @@ export default function Category({
     return () => {
       cancelled = true;
     };
-  }, [category?.id, filters, reloadKey, initialCategory?.id, initialProducts]);
+  }, [category?.id, filters, reloadKey, initialCategory?.id, initialProducts, initialTotalCount]);
 
   const updateFilters = (patch: Partial<ProductFilterState>) => {
     const next: ProductFilterState = { ...filters, ...patch };

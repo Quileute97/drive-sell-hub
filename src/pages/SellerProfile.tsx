@@ -653,7 +653,7 @@ export default function SellerProfile({
                   })}
                 </span>
                 <Link
-                  to={`/tag/${encodeURIComponent(selectedTagLabel)}`}
+                  to={`/tag/${encodeURIComponent(selectedTagLabel.trim().toLowerCase())}`}
                   className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
                 >
                   <span>{t("store.viewTagSitewide", { tag: selectedTagLabel })}</span>

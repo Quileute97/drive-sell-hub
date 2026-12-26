@@ -111,7 +111,7 @@ export function PopularTags({
           {tags.map(({ tag, count }) => (
             <Link
               key={tag}
-              to={`/tag/${encodeURIComponent(tag)}`}
+              to={`/tag/${encodeURIComponent(tag.trim().toLowerCase())}`}
               className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-foreground transition-colors hover:bg-button-hover hover:text-primary"
             >
               <span>#{tag}</span>

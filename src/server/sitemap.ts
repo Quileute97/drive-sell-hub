@@ -110,9 +110,6 @@ function buildUrlEntry(
 
   let xml = `  <url>
     <loc>${escapedUrl}</loc>
-    <xhtml:link rel="alternate" hreflang="vi" href="${escapedUrl}"/>
-    <xhtml:link rel="alternate" hreflang="vi-VN" href="${escapedUrl}"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="${escapedUrl}"/>
     <lastmod>${escapeXml(lastmod)}</lastmod>
     <changefreq>${changefreq}</changefreq>
     <priority>${priority}</priority>`;
@@ -277,10 +274,11 @@ export async function buildDynamicSitemapXml(env?: EnvLike): Promise<string | nu
     pushUnique(`/huong-dan/${guide.slug}`, "0.85", "weekly", toIsoDate(guide.updatedAt, today));
   }
 
-  // 4. Active tags (merge curated SEO tags + live tags used in active products)
+  // 4. Active tags (merge curated SEO tags + live tags used in active products, strictly lowercase canonical)
   const tagCounts = new Map<string, number>();
   for (const t of getPopularTagSlugs()) {
-    tagCounts.set(t, 100);
+    const norm = t.trim().toLowerCase();
+    if (norm) tagCounts.set(norm, 100);
   }
   for (const prod of products) {
     if (!Array.isArray(prod.tags)) continue;

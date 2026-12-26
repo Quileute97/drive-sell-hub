@@ -76,13 +76,19 @@ function applyCacheHeaders(request: Request, res: Response): Response {
   }
 
   const url = new URL(request.url);
-  const isPrivate = /^\/(admin|seller-dashboard|seller-auth|seller-signup|auth|cart|withdrawal|payment|orders|wishlist|read|affiliate|search)(\/|$)/.test(url.pathname);
+  const isSearch = /^\/search(\/|$)/.test(url.pathname);
+  const isPrivate = /^\/(admin|seller-dashboard|seller-auth|seller-signup|auth|cart|withdrawal|payment|orders|wishlist|read|affiliate)(\/|$)/.test(url.pathname);
 
   const newHeaders = new Headers(res.headers);
   if (isPrivate) {
     newHeaders.set("Cache-Control", "private, no-cache, no-store, must-revalidate");
     if (!newHeaders.has("X-Robots-Tag")) {
       newHeaders.set("X-Robots-Tag", "noindex, nofollow");
+    }
+  } else if (isSearch) {
+    newHeaders.set("Cache-Control", "public, max-age=300, s-maxage=300");
+    if (!newHeaders.has("X-Robots-Tag")) {
+      newHeaders.set("X-Robots-Tag", "noindex, follow");
     }
   } else {
     if (!newHeaders.has("Cache-Control")) {

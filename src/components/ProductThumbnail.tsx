@@ -4,6 +4,7 @@ import {
   extractGoogleDriveFileId,
   isGoogleDriveFolderUrl,
 } from "@/lib/utils";
+import { useLanguage } from "@/contexts/LanguageContext";
 import {
   FileText,
   FileSpreadsheet,
@@ -139,6 +140,7 @@ export const ProductThumbnail = ({
   allowIframePreview = false,
   fitMode = "auto",
 }: ProductThumbnailProps) => {
+  const { t } = useLanguage();
   const [currentSrcIndex, setCurrentSrcIndex] = useState(0);
   const [allFailed, setAllFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -209,10 +211,10 @@ export const ProductThumbnail = ({
         <IconComponent className={`h-5 w-5 ${isFolder ? "text-primary" : config.color}`} />
       </span>
       <span className="text-xs font-semibold text-foreground/85">
-        {isFolder ? "Thư mục Google Drive" : `Tài liệu ${config.label}`}
+        {isFolder ? t("product.driveFolder") : t("product.documentType", { format: config.label })}
       </span>
       <span className="line-clamp-1 max-w-full text-[11px] text-muted-foreground">
-        Xem chi tiết bên trong
+        {t("product.viewInside")}
       </span>
     </div>
   );

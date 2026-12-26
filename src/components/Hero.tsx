@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { TelegramIcon } from "@/components/icons/TelegramIcon";
 import { supabase } from "@/integrations/supabase/client";
 import { Link } from "@/lib/router-compat";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export interface PlatformStats {
   sellers: number;
@@ -16,6 +17,7 @@ export const Hero = ({
 }: {
   initialStats?: PlatformStats | undefined;
 }) => {
+  const { t, langMeta } = useLanguage();
   const [stats, setStats] = useState<PlatformStats>(
     initialStats || {
       sellers: 50,
@@ -82,30 +84,29 @@ export const Hero = ({
           <div className="lg:col-span-7 space-y-2.5 sm:space-y-3">
             <div className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-2.5 py-0.5 text-[11px] sm:text-xs font-semibold text-primary">
               <Zap className="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0 text-accent" />
-              <span className="text-balance">Marketplace tài liệu số qua Google Drive</span>
+              <span className="text-balance">{t("hero.badge")}</span>
             </div>
 
             <h1 className="text-lg font-bold tracking-tight text-balance text-foreground sm:text-2xl lg:text-[28px] lg:leading-[1.2]">
-              Tìm kiếm &amp; đọc tài liệu số, ebook,{" "}
-              <span className="text-primary">khóa học online</span> giao tức thì
+              {t("hero.titleMain")}{" "}
+              <span className="text-primary">{t("hero.titleHighlight")}</span>{" "}
+              {t("hero.titleSuffix")}
             </h1>
 
             <p className="hidden max-w-2xl text-sm leading-relaxed text-pretty text-muted-foreground sm:block">
-              Khám phá tài liệu học tập, đề thi, source code và template chất lượng từ
-              cộng đồng tác giả Việt Nam. Xem trước nội dung, thanh toán PayOS và nhận
-              link Google Drive ngay.
+              {t("hero.subtitle")}
             </p>
 
             <div className="flex flex-wrap items-center gap-2 pt-0.5">
               <Button size="sm" className="h-10 px-4 text-xs sm:text-sm" asChild>
                 <Link to="/search">
-                  <span>Khám phá tài liệu</span>
+                  <span>{t("hero.exploreCta")}</span>
                   <ArrowRight className="ml-1.5 h-4 w-4" />
                 </Link>
               </Button>
 
               <Button variant="outline" size="sm" className="h-10 px-4 text-xs sm:text-sm" asChild>
-                <Link to="/seller-signup">Đăng bán</Link>
+                <Link to="/seller-signup">{t("hero.sellCta")}</Link>
               </Button>
 
               <Link
@@ -113,7 +114,7 @@ export const Hero = ({
                 className="hidden sm:inline-flex h-9 items-center gap-1.5 rounded-lg px-2 text-xs sm:text-sm font-medium text-accent hover:bg-button-hover transition-colors"
               >
                 <Share2 className="h-3.5 w-3.5" />
-                <span>Affiliate 5%</span>
+                <span>{t("hero.affiliateCta")}</span>
               </Link>
 
               <a
@@ -133,26 +134,26 @@ export const Hero = ({
             <dl className="grid grid-cols-3 gap-2">
               <div className="flex flex-col justify-between rounded-xl border border-border bg-muted/50 px-2 py-2 sm:p-3 text-center min-w-0">
                 <dt className="text-[11px] sm:text-xs font-medium text-muted-foreground whitespace-nowrap truncate">
-                  Tài liệu số
+                  {t("hero.statProducts")}
                 </dt>
                 <dd className="mt-0.5 text-base font-bold text-primary sm:text-xl tabular-nums">
-                  {stats.products.toLocaleString("vi-VN")}+
+                  {stats.products.toLocaleString(langMeta.locale)}+
                 </dd>
               </div>
               <div className="flex flex-col justify-between rounded-xl border border-border bg-muted/50 px-2 py-2 sm:p-3 text-center min-w-0">
                 <dt className="text-[11px] sm:text-xs font-medium text-muted-foreground whitespace-nowrap truncate">
-                  Người bán
+                  {t("hero.statSellers")}
                 </dt>
                 <dd className="mt-0.5 text-base font-bold text-primary sm:text-xl tabular-nums">
-                  {stats.sellers.toLocaleString("vi-VN")}+
+                  {stats.sellers.toLocaleString(langMeta.locale)}+
                 </dd>
               </div>
               <div className="flex flex-col justify-between rounded-xl border border-border bg-muted/50 px-2 py-2 sm:p-3 text-center min-w-0">
                 <dt className="text-[11px] sm:text-xs font-medium text-muted-foreground whitespace-nowrap truncate">
-                  Lượt tải
+                  {t("hero.statDownloads")}
                 </dt>
                 <dd className="mt-0.5 text-base font-bold text-primary sm:text-xl tabular-nums">
-                  {stats.downloads.toLocaleString("vi-VN")}+
+                  {stats.downloads.toLocaleString(langMeta.locale)}+
                 </dd>
               </div>
             </dl>
@@ -160,11 +161,11 @@ export const Hero = ({
             <div className="hidden sm:grid grid-cols-2 gap-2 rounded-xl border border-border bg-muted/35 px-3 py-2 text-xs text-muted-foreground">
               <div className="flex items-center gap-1.5">
                 <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[var(--status-success)]" />
-                <span className="truncate">Xem trước &amp; mô tả chi tiết</span>
+                <span className="truncate">{t("hero.guaranteePreview")}</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-primary" />
-                <span className="truncate">Thanh toán PayOS tự động</span>
+                <span className="truncate">{t("hero.guaranteePayment")}</span>
               </div>
             </div>
           </div>

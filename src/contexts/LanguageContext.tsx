@@ -9,11 +9,13 @@ import {
 } from '@/lib/i18n/languages';
 import { TRANSLATIONS, Translations } from '@/lib/i18n/translations';
 
+type TranslateParams = Record<string, string | number>;
+
 interface LanguageContextType {
   language: SupportedLanguage;
   langMeta: LanguageMeta;
   setLanguage: (lang: SupportedLanguage) => void;
-  t: (path: string, fallback?: string) => string;
+  t: (path: string, fallbackOrParams?: string | TranslateParams, params?: TranslateParams) => string;
   translations: Translations;
 }
 
@@ -96,9 +98,26 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const translations = useMemo(() => TRANSLATIONS[language] || TRANSLATIONS[DEFAULT_LANGUAGE], [language]);
   const langMeta = useMemo(() => SUPPORTED_LANGUAGES[language] || SUPPORTED_LANGUAGES[DEFAULT_LANGUAGE], [language]);
 
-  // Nested translation helper: t("nav.home") or t("seo.siteTitle")
+  // Nested translation helper: t("nav.home"), t("common.pageOf", { page: 1, total: 5 }), or t("key", "fallback")
   const t = useCallback(
-    (path: string, fallback?: string): string => {
+    (
+      path: string,
+      fallbackOrParams?: string | TranslateParams,
+      extraParams?: TranslateParams,
+    ): string => {
+      const fallback = typeof fallbackOrParams === 'string' ? fallbackOrParams : undefined;
+      const params =
+        typeof fallbackOrParams === 'object' && fallbackOrParams !== null
+          ? fallbackOrParams
+          : extraParams;
+
+      const interpolate = (str: string): string => {
+        if (!params) return str;
+        return str.replace(/\{(\w+)\}/g, (match, key) =>
+          Object.prototype.hasOwnProperty.call(params, key) ? String(params[key]) : match,
+        );
+      };
+
       const parts = path.split('.');
       let current: unknown = translations;
 
@@ -116,16 +135,16 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
               break;
             }
           }
-          if (typeof defaultCurrent === 'string') return defaultCurrent;
-          return fallback || path;
+          if (typeof defaultCurrent === 'string') return interpolate(defaultCurrent);
+          return interpolate(fallback || path);
         }
       }
 
       if (typeof current === 'string') {
-        return current;
+        return interpolate(current);
       }
 
-      return fallback || path;
+      return interpolate(fallback || path);
     },
     [translations],
   );
@@ -152,7 +171,8 @@ export function useLanguage(): LanguageContextType {
       language: DEFAULT_LANGUAGE,
       langMeta: SUPPORTED_LANGUAGES[DEFAULT_LANGUAGE],
       setLanguage: () => {},
-      t: (path: string, fallback?: string) => fallback || path,
+      t: (path: string, fallbackOrParams?: string | TranslateParams) =>
+        typeof fallbackOrParams === 'string' ? fallbackOrParams : path,
       translations: TRANSLATIONS[DEFAULT_LANGUAGE],
     };
   }

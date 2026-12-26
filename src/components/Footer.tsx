@@ -5,6 +5,7 @@ import { TelegramIcon } from "@/components/icons/TelegramIcon";
 import { supabase } from "@/integrations/supabase/client";
 import { Link } from "@/lib/router-compat";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { getLocalizedCategoryName } from "@/lib/i18n/helpers";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 
 export const TELEGRAM_COMMUNITY_URL = "https://t.me/+2ZkLgrmVJgBkMGM1";
@@ -93,7 +94,7 @@ export const Footer = ({
                 title="Group Telegram (Cộng đồng)"
               >
                 <TelegramIcon className="h-4 w-4 shrink-0" />
-                <span>Cộng đồng Telegram</span>
+                <span>{t("nav.telegramCommunity")}</span>
                 <ExternalLink className="h-3 w-3 shrink-0" />
               </a>
             </nav>
@@ -114,7 +115,7 @@ export const Footer = ({
                   className="inline-flex min-h-8 items-center gap-1.5 py-1 font-medium text-sky-700 hover:underline whitespace-nowrap"
                 >
                   <TelegramIcon className="h-4 w-4 shrink-0" />
-                  <span>Group Telegram</span>
+                  <span>{t("nav.telegramGroup")}</span>
                   <ExternalLink className="h-3 w-3 shrink-0" />
                 </a>
               </li>
@@ -138,15 +139,15 @@ export const Footer = ({
               {categories.map((category) => (
                 <li key={category.id}>
                   <Link to={`/danh-muc/${category.slug}`} className="inline-flex min-h-8 items-center py-1 text-muted-foreground hover:text-primary transition-colors">
-                    {category.name}
+                    {getLocalizedCategoryName(category.slug, category.name, t)}
                   </Link>
                 </li>
               ))}
               {categories.length === 0 && (
                 <>
-                  <li><Link to="/danh-muc/tai-lieu-hoc-tap" className="inline-flex min-h-8 items-center py-1 text-muted-foreground hover:text-primary transition-colors">Tài liệu học tập</Link></li>
-                  <li><Link to="/danh-muc/khoa-hoc-online" className="inline-flex min-h-8 items-center py-1 text-muted-foreground hover:text-primary transition-colors">Khóa học Online</Link></li>
-                  <li><Link to="/danh-muc/template-design" className="inline-flex min-h-8 items-center py-1 text-muted-foreground hover:text-primary transition-colors">Template &amp; Design</Link></li>
+                  <li><Link to="/danh-muc/tai-lieu-hoc-tap" className="inline-flex min-h-8 items-center py-1 text-muted-foreground hover:text-primary transition-colors">{getLocalizedCategoryName("tai-lieu-hoc-tap", "Tài liệu học tập", t)}</Link></li>
+                  <li><Link to="/danh-muc/khoa-hoc-online" className="inline-flex min-h-8 items-center py-1 text-muted-foreground hover:text-primary transition-colors">{getLocalizedCategoryName("khoa-hoc-online", "Khóa học Online", t)}</Link></li>
+                  <li><Link to="/danh-muc/template-thiet-ke" className="inline-flex min-h-8 items-center py-1 text-muted-foreground hover:text-primary transition-colors">{getLocalizedCategoryName("template-thiet-ke", "Template & Thiết kế", t)}</Link></li>
                 </>
               )}
             </ul>
@@ -165,7 +166,7 @@ export const Footer = ({
                   className="inline-flex min-h-8 items-center gap-2.5 py-1 text-muted-foreground hover:text-sky-700 transition-colors whitespace-nowrap"
                 >
                   <TelegramIcon className="h-4 w-4 text-sky-600 shrink-0" />
-                  <span className="font-medium text-sky-700 hover:underline">Group Telegram</span>
+                  <span className="font-medium text-sky-700 hover:underline">{t("nav.telegramGroup")}</span>
                 </a>
                 <div className="flex items-center gap-2.5">
                   <Mail className="h-4 w-4 text-primary shrink-0" />
@@ -175,7 +176,7 @@ export const Footer = ({
                 </div>
                 <div className="flex items-center gap-2.5">
                   <MapPin className="h-4 w-4 text-primary shrink-0" />
-                  <span className="text-muted-foreground">Hà Nội, Việt Nam</span>
+                  <span className="text-muted-foreground">{t("footer.location")}</span>
                 </div>
               </div>
             </address>
@@ -199,19 +200,19 @@ export const Footer = ({
             <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
             <div className="space-y-1">
               <p className="font-semibold text-foreground">
-                Cảnh báo bản quyền &amp; Miễn trừ trách nhiệm (DMCA)
+                {t("footer.copyrightTitle")}
               </p>
               <p className="text-pretty">
-                Salemylink.com là nền tảng trung gian kết nối người mua và người bán tài liệu số. Mọi tài liệu, ebook, khóa học được đăng tải bởi người bán và người bán chịu hoàn toàn trách nhiệm pháp lý về bản quyền nội dung. Nghiêm cấm đăng tải, sao chép hoặc phân phối lại trái phép các tác phẩm có bản quyền. Nếu bạn là chủ sở hữu bản quyền và phát hiện nội dung vi phạm, vui lòng gửi thông báo về{" "}
+                {t("footer.copyrightBodyPrefix")}{" "}
                 <a
-                  href="mailto:support@salemylink.com?subject=Y%C3%AAu%20c%E1%BA%A7u%20x%E1%BB%AD%20l%C3%BD%20b%E1%BA%A3n%20quy%E1%BB%81n%20(DMCA)"
+                  href="mailto:support@salemylink.com?subject=DMCA%20Copyright%20Notice"
                   className="font-medium text-primary hover:underline"
                 >
                   support@salemylink.com
                 </a>{" "}
-                để chúng tôi xác minh và gỡ bỏ trong vòng 24–48 giờ. Xem thêm tại{" "}
+                {t("footer.copyrightBodySuffix")} {t("footer.copyrightTermsPrefix")}{" "}
                 <Link to="/terms-of-service" className="font-medium text-primary hover:underline">
-                  Điều khoản dịch vụ
+                  {t("footer.termsOfService")}
                 </Link>
                 .
               </p>

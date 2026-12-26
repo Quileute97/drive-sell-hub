@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { getLocalizedCategoryName } from "@/lib/i18n/helpers";
 
 const iconMap: Record<string, any> = {
   BookOpen,
@@ -37,12 +39,12 @@ type CategoryItem = {
 const fallbackCategories: CategoryItem[] = [
   { id: "cat-1", name: "Tài liệu học tập", slug: "tai-lieu-hoc-tap", icon: "BookOpen", product_count: 120 },
   { id: "cat-2", name: "Khóa học online", slug: "khoa-hoc-online", icon: "GraduationCap", product_count: 85 },
-  { id: "cat-3", name: "Ebook - Sách điện tử", slug: "ebook-sach-dien-tu", icon: "FileText", product_count: 60 },
-  { id: "cat-4", name: "Source Code & Lập trình", slug: "source-code-lap-trinh", icon: "Code", product_count: 45 },
-  { id: "cat-5", name: "Đồ họa & Thiết kế", slug: "do-hoa-thiet-ke", icon: "Palette", product_count: 50 },
-  { id: "cat-6", name: "Slide & Thuyết trình", slug: "slide-thuyet-trinh", icon: "Presentation", product_count: 40 },
-  { id: "cat-7", name: "Template & Biểu mẫu", slug: "template-bieu-mau", icon: "FileText", product_count: 35 },
-  { id: "cat-8", name: "Nhiếp ảnh & Video", slug: "nhiep-anh-video", icon: "Camera", product_count: 25 },
+  { id: "cat-3", name: "Ebook - Sách", slug: "ebook-sach", icon: "FileText", product_count: 60 },
+  { id: "cat-4", name: "Source Code", slug: "source-code", icon: "Code", product_count: 45 },
+  { id: "cat-5", name: "Template & Thiết kế", slug: "template-thiet-ke", icon: "Palette", product_count: 50 },
+  { id: "cat-6", name: "Slide & Thuyết trình", slug: "slide-presentation", icon: "Presentation", product_count: 40 },
+  { id: "cat-7", name: "Báo cáo & Luận văn", slug: "bao-cao-luan-van", icon: "FileText", product_count: 35 },
+  { id: "cat-8", name: "Video & Animation", slug: "video-animation", icon: "Camera", product_count: 25 },
 ];
 
 export const Categories = ({
@@ -50,6 +52,7 @@ export const Categories = ({
 }: {
   initialCategories?: any[] | undefined;
 }) => {
+  const { t } = useLanguage();
   const [categories, setCategories] = useState<CategoryItem[]>(() => {
     if (initialCategories && initialCategories.length > 0) {
       return initialCategories.map((c) => ({
@@ -108,13 +111,13 @@ export const Categories = ({
         <div>
           <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
             <FolderKanban className="h-3.5 w-3.5" />
-            <span>Chủ đề nổi bật</span>
+            <span>{t("home.featuredTopics")}</span>
           </div>
           <h2
             id="categories-heading"
             className="mt-0.5 text-xl font-bold tracking-tight text-balance text-foreground sm:text-2xl"
           >
-            Danh mục sản phẩm
+            {t("home.productCategories")}
           </h2>
         </div>
 
@@ -122,7 +125,7 @@ export const Categories = ({
           to="/search"
           className="inline-flex min-h-10 items-center gap-1 text-sm font-medium text-primary hover:underline whitespace-nowrap"
         >
-          <span>Khám phá tất cả</span>
+          <span>{t("home.exploreAll")}</span>
           <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
@@ -141,10 +144,10 @@ export const Categories = ({
               </div>
               <div className="min-w-0 flex-1">
                 <h3 className="truncate text-sm font-semibold text-foreground group-hover:text-primary transition-colors">
-                  {category.name}
+                  {getLocalizedCategoryName(category.slug, category.name, t)}
                 </h3>
                 <p className="mt-0.5 text-xs text-muted-foreground tabular-nums">
-                  {category.product_count} sản phẩm
+                  {t("home.productsCount", { count: category.product_count })}
                 </p>
               </div>
             </Link>
@@ -155,7 +158,7 @@ export const Categories = ({
       <div className="mt-5 sm:hidden">
         <Button variant="outline" className="w-full h-12" asChild>
           <Link to="/search">
-            <span>Khám phá tất cả danh mục</span>
+            <span>{t("home.exploreAllCategories")}</span>
             <ArrowRight className="ml-2 h-4 w-4" />
           </Link>
         </Button>

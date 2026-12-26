@@ -24,19 +24,22 @@ import {
 } from "@/lib/productQuery";
 import { getSellerSlug } from "@/lib/sellerUtils";
 import { fixVietnameseEncoding } from "@/lib/vietnameseText";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { getLocalizedCategoryName, getLocalizedDocLanguage } from "@/lib/i18n/helpers";
 
 export function QuickViewModal() {
   const { product, closeQuickView } = useQuickView();
   const { addToCart } = useCart();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { t } = useLanguage();
 
   if (!product) return null;
 
   const title = fixVietnameseEncoding(product.title);
   const summary =
     getShortSummary(product.short_description, product.description, 220) ||
-    "Tài liệu số định dạng chuẩn, hỗ trợ xem trước và tải ngay qua Google Drive.";
+    t("hero.subtitle");
   const isFree = isFreeProduct(product.price);
   const downloadUrl = getProductDownloadUrl(
     product.google_drive_link,
@@ -46,13 +49,13 @@ export function QuickViewModal() {
     product.original_price && product.original_price > product.price
       ? Math.round(((product.original_price - product.price) / product.original_price) * 100)
       : 0;
-  const sellerName = fixVietnameseEncoding(product.profiles?.full_name || "Người bán");
+  const sellerName = fixVietnameseEncoding(product.profiles?.full_name || t("product.seller"));
   const sellerId = product.profiles?.user_id || product.seller_id || "";
   const sellerHref = sellerId
     ? `/nguoi-ban/${getSellerSlug({ full_name: sellerName, user_id: sellerId })}`
     : "/nguoi-ban";
   const langCode = inferProductLanguage(product);
-  const langLabel = SHORT_LANG_LABELS[langCode] || "Tiếng Việt";
+  const langLabel = getLocalizedDocLanguage(langCode, t);
 
   return (
     <Dialog open={Boolean(product)} onOpenChange={(open) => !open && closeQuickView()}>
@@ -61,7 +64,7 @@ export function QuickViewModal() {
           <div className="mb-1 flex flex-wrap items-center gap-1.5">
             {product.categories && (
               <Badge variant="secondary" className="text-xs font-medium">
-                {product.categories.name}
+                {getLocalizedCategoryName(product.categories.slug, product.categories.name, t)}
               </Badge>
             )}
             {product.file_format && (
@@ -112,22 +115,22 @@ export function QuickViewModal() {
                   <span className="inline-flex items-center gap-1 font-medium text-foreground">
                     <Star className="h-3.5 w-3.5 fill-[var(--status-star)] text-[var(--status-star)]" />
                     <span className="tabular-nums">
-                      {Number(product.rating_average || 0).toFixed(1)} ({product.rating_count} đánh giá)
+                      {Number(product.rating_average || 0).toFixed(1)} ({product.rating_count} {t("product.reviews")})
                     </span>
                   </span>
                 ) : (
-                  <span>Chưa có đánh giá</span>
+                  <span>{t("product.noReviewsYet")}</span>
                 )}
                 {(product.download_count ?? 0) > 0 && (
                   <span className="inline-flex items-center gap-1 tabular-nums">
                     <Download className="h-3.5 w-3.5" />
-                    {product.download_count} lượt tải
+                    {product.download_count} {t("product.downloads")}
                   </span>
                 )}
                 {(product.view_count ?? 0) > 0 && (
                   <span className="inline-flex items-center gap-1 tabular-nums">
                     <Eye className="h-3.5 w-3.5" />
-                    {product.view_count} lượt xem
+                    {product.view_count} {t("product.views")}
                   </span>
                 )}
               </div>
@@ -147,7 +150,7 @@ export function QuickViewModal() {
             <div className="space-y-2.5 sm:space-y-3 border-t border-border pt-2.5 sm:pt-3">
               <div className="flex items-baseline gap-2">
                 <span className="text-2xl font-bold text-primary tabular-nums">
-                  {isFree ? "Miễn phí" : formatMoneyVnd(product.price)}
+                  {isFree ? t("product.free") : formatMoneyVnd(product.price)}
                 </span>
                 {discount > 0 && product.original_price && (
                   <span className="text-sm text-muted-foreground line-through tabular-nums">
@@ -166,7 +169,7 @@ export function QuickViewModal() {
                     }}
                   >
                     <BookOpen className="h-4 w-4" />
-                    <span>Đọc trực tuyến</span>
+                    <span>{t("product.readOnline")}</span>
                   </Button>
                 ) : isFree ? (
                   <FreeDownloadButton
@@ -174,8 +177,8 @@ export function QuickViewModal() {
                     className="min-h-12"
                     onMissingUrl={() => {
                       toast({
-                        title: "Thiếu link tải",
-                        description: "Tài liệu miễn phí này hiện chưa có link tải hợp lệ.",
+                        title: t("product.missingDownloadLink"),
+                        description: t("product.missingDownloadLinkDesc"),
                         variant: "destructive",
                       });
                     }}
@@ -188,7 +191,7 @@ export function QuickViewModal() {
                       onClick={() => addToCart(product.id)}
                     >
                       <ShoppingCart className="h-4 w-4" />
-                      <span>Thêm giỏ</span>
+                      <span>{t("product.addToCart")}</span>
                     </Button>
                     <Button
                       className="min-h-12"
@@ -198,7 +201,7 @@ export function QuickViewModal() {
                         navigate("/cart");
                       }}
                     >
-                      Mua ngay
+                      {t("product.buyNow")}
                     </Button>
                   </div>
                 )}
@@ -210,7 +213,7 @@ export function QuickViewModal() {
                   onClick={closeQuickView}
                 >
                   <Link to={`/san-pham/${product.slug}`}>
-                    <span>Xem trang chi tiết</span>
+                    <span>{t("product.viewFullDetails")}</span>
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                 </Button>

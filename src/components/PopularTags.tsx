@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Tag } from "lucide-react";
 import { Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface TagCount {
   tag: string;
@@ -34,6 +35,7 @@ export function PopularTags({
 }: {
   initialTags?: TagCount[] | undefined;
 }) {
+  const { t } = useLanguage();
   const [tags, setTags] = useState<TagCount[]>(() =>
     initialTags && initialTags.length > 0 ? initialTags : defaultPopularTags
   );
@@ -97,11 +99,11 @@ export function PopularTags({
               id="popular-tags-heading"
               className="text-base font-semibold text-balance text-foreground sm:text-lg"
             >
-              Từ khóa &amp; Tags phổ biến
+              {t("home.popularTagsTitle")}
             </h2>
           </div>
           <span className="text-xs text-muted-foreground">
-            Chạm vào từ khóa để lọc nhanh
+            {t("home.popularTagsHint")}
           </span>
         </div>
 

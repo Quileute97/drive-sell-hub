@@ -6,6 +6,7 @@ import { ProductCard, type ProductCardData } from "@/components/ProductCard";
 import { SellerCard, type SellerCardData } from "@/components/SellerCard";
 import { EmptyState, ProductGridSkeleton } from "@/components/States";
 import { sanitizeImageArray, sanitizeImageUrl } from "@/lib/productImages";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface ProductListProps {
   initialProducts?: ProductCardData[] | undefined;
@@ -27,6 +28,7 @@ export const ProductList = ({
   initialHotProducts,
   initialTopSellers,
 }: ProductListProps) => {
+  const { t } = useLanguage();
   const [latestProducts, setLatestProducts] = useState<ProductCardData[]>(
     initialProducts || []
   );
@@ -169,20 +171,20 @@ export const ProductList = ({
           <div>
             <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
               <Sparkles className="h-3.5 w-3.5 text-accent" />
-              <span>Mới cập nhật</span>
+              <span>{t("home.newlyUpdated")}</span>
             </div>
             <h2
               id="latest-products-heading"
               className="mt-0.5 text-lg font-bold tracking-tight text-balance text-foreground sm:text-2xl"
             >
-              Sản phẩm mới
+              {t("home.latestProducts")}
             </h2>
           </div>
           <Link
             to="/search?sort=newest"
             className="inline-flex min-h-10 items-center gap-1 text-xs sm:text-sm font-medium text-primary hover:underline whitespace-nowrap"
           >
-            <span>Xem tất cả</span>
+            <span>{t("common.viewAll")}</span>
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
@@ -190,7 +192,7 @@ export const ProductList = ({
         {loading ? (
           <ProductGridSkeleton count={8} />
         ) : latestProducts.length === 0 ? (
-          <EmptyState title="Chưa có sản phẩm mới nào" />
+          <EmptyState title={t("home.noLatestProducts")} />
         ) : (
           <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 md:grid-cols-3 xl:grid-cols-4 lg:gap-4">
             {latestProducts.map((product, index) => (
@@ -212,20 +214,20 @@ export const ProductList = ({
             <div>
               <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-accent">
                 <Flame className="h-3.5 w-3.5" />
-                <span>Tải nhiều nhất</span>
+                <span>{t("home.mostDownloaded")}</span>
               </div>
               <h2
                 id="hot-products-heading"
                 className="mt-0.5 text-lg font-bold tracking-tight text-balance text-foreground sm:text-2xl"
               >
-                Hot tuần này
+                {t("home.hotThisWeek")}
               </h2>
             </div>
             <Link
               to="/search?sort=popular"
               className="inline-flex min-h-10 items-center gap-1 text-xs sm:text-sm font-medium text-primary hover:underline whitespace-nowrap"
             >
-              <span>Xem bảng xếp hạng</span>
+              <span>{t("home.viewLeaderboard")}</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -253,20 +255,20 @@ export const ProductList = ({
             <div>
               <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
                 <Store className="h-3.5 w-3.5" />
-                <span>Tác giả &amp; Shop uy tín</span>
+                <span>{t("home.trustedCreators")}</span>
               </div>
               <h2
                 id="featured-sellers-heading"
                 className="mt-0.5 text-xl font-bold tracking-tight text-balance text-foreground sm:text-2xl"
               >
-                Người bán nổi bật
+                {t("home.featuredSellers")}
               </h2>
             </div>
             <Link
               to="/nguoi-ban"
               className="inline-flex min-h-10 items-center gap-1 text-sm font-medium text-primary hover:underline whitespace-nowrap"
             >
-              <span>Tất cả người bán</span>
+              <span>{t("home.allSellers")}</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>

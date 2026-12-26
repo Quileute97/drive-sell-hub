@@ -7,6 +7,7 @@ import { ProductThumbnail } from "@/components/ProductThumbnail";
 import { formatMoneyVnd } from "@/lib/productQuery";
 import { sanitizeImageArray, sanitizeImageUrl } from "@/lib/productImages";
 import { fixVietnameseEncoding } from "@/lib/vietnameseText";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface RelatedProductsProps {
   categoryId: string;
@@ -34,6 +35,7 @@ export const RelatedProducts = ({
   limit = 3,
   initialProducts,
 }: RelatedProductsProps) => {
+  const { t } = useLanguage();
   const [products, setProducts] = useState<ProductCardData[]>(() =>
     (initialProducts || []).slice(0, limit)
   );
@@ -100,14 +102,14 @@ export const RelatedProducts = ({
             id="sidebar-related-heading"
             className="text-sm font-semibold text-foreground"
           >
-            Sản phẩm liên quan ({products.length})
+            {t("product.relatedProducts")} ({products.length})
           </h2>
           {categorySlug && (
             <Link
               to={`/danh-muc/${categorySlug}`}
               className="inline-flex min-h-11 sm:min-h-8 items-center gap-1 text-xs font-medium text-primary hover:underline"
             >
-              <span>Xem thêm</span>
+              <span>{t("product.viewMore")}</span>
               <ArrowRight className="h-3 w-3" />
             </Link>
           )}
@@ -167,14 +169,14 @@ export const RelatedProducts = ({
           id="related-products-heading"
           className="text-lg font-bold tracking-tight text-foreground sm:text-xl"
         >
-          Sản phẩm cùng danh mục
+          {t("product.sameCategoryProducts")}
         </h2>
         {categorySlug && (
           <Link
             to={`/danh-muc/${categorySlug}`}
             className="inline-flex min-h-9 items-center gap-1 text-sm font-medium text-primary hover:underline whitespace-nowrap"
           >
-            <span>Xem tất cả</span>
+            <span>{t("common.viewAll")}</span>
             <ArrowRight className="h-4 w-4" />
           </Link>
         )}

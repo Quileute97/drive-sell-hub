@@ -3,6 +3,7 @@ import { AlertCircle, RefreshCw, SearchX } from "lucide-react";
 import { Link } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 /* ---------------------------------------------------------------- */
 /* Loading skeleton                                                   */
@@ -95,40 +96,46 @@ interface ErrorStateProps {
 }
 
 export const ErrorState = ({
-  title = "Không tải được dữ liệu",
-  description = "Đã có sự cố khi kết nối. Vui lòng thử lại sau ít phút.",
+  title,
+  description,
   onRetry,
   showHomeLink = true,
   action,
   className,
-}: ErrorStateProps) => (
-  <section
-    role="alert"
-    className={cn(
-      "flex flex-col items-center justify-center rounded-2xl border border-border bg-surface px-6 py-14 text-center",
-      className
-    )}
-  >
-    <div className="flex size-12 items-center justify-center rounded-2xl bg-[var(--tint-danger-bg)]">
-      <AlertCircle className="h-6 w-6 text-[var(--status-danger)]" />
-    </div>
-    <h2 className="mt-4 text-lg font-semibold text-balance text-foreground">{title}</h2>
-    <p className="mt-1.5 max-w-md text-sm text-pretty text-muted-foreground">{description}</p>
-    {(action || onRetry || showHomeLink) && (
-      <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-        {action}
-        {onRetry && (
-          <Button className="min-h-10" onClick={onRetry}>
-            <RefreshCw className="h-4 w-4" />
-            <span>Thử lại</span>
-          </Button>
-        )}
-        {showHomeLink && !action && (
-          <Button variant="outline" className="min-h-10" asChild>
-            <Link to="/">Về trang chủ</Link>
-          </Button>
-        )}
+}: ErrorStateProps) => {
+  const { t } = useLanguage();
+  const resolvedTitle = title ?? t("states.errorDefaultTitle");
+  const resolvedDesc = description ?? t("states.errorDefaultDesc");
+
+  return (
+    <section
+      role="alert"
+      className={cn(
+        "flex flex-col items-center justify-center rounded-2xl border border-border bg-surface px-6 py-14 text-center",
+        className
+      )}
+    >
+      <div className="flex size-12 items-center justify-center rounded-2xl bg-[var(--tint-danger-bg)]">
+        <AlertCircle className="h-6 w-6 text-[var(--status-danger)]" />
       </div>
-    )}
-  </section>
-);
+      <h2 className="mt-4 text-lg font-semibold text-balance text-foreground">{resolvedTitle}</h2>
+      <p className="mt-1.5 max-w-md text-sm text-pretty text-muted-foreground">{resolvedDesc}</p>
+      {(action || onRetry || showHomeLink) && (
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+          {action}
+          {onRetry && (
+            <Button className="min-h-10" onClick={onRetry}>
+              <RefreshCw className="h-4 w-4" />
+              <span>{t("states.retry")}</span>
+            </Button>
+          )}
+          {showHomeLink && !action && (
+            <Button variant="outline" className="min-h-10" asChild>
+              <Link to="/">{t("common.backToHome")}</Link>
+            </Button>
+          )}
+        </div>
+      )}
+    </section>
+  );
+};

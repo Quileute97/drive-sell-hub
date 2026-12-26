@@ -5,6 +5,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { HelpCircle } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export const HOME_FAQ_ITEMS = [
   {
@@ -30,6 +31,14 @@ export const HOME_FAQ_ITEMS = [
 ] as const;
 
 export const HomeFAQ = () => {
+  const { t } = useLanguage();
+  const localizedItems = [
+    { question: t("faq.q1"), answer: t("faq.a1") },
+    { question: t("faq.q2"), answer: t("faq.a2") },
+    { question: t("faq.q3"), answer: t("faq.a3") },
+    { question: t("faq.q4"), answer: t("faq.a4") },
+  ];
+
   return (
     <section
       className="mx-auto max-w-[1280px] px-4 py-8 sm:px-6 lg:px-8"
@@ -44,17 +53,17 @@ export const HomeFAQ = () => {
             id="home-faq-heading"
             className="text-xl font-bold tracking-tight text-foreground sm:text-2xl"
           >
-            Câu hỏi thường gặp
+            {t("home.faqTitle")}
           </h2>
           <p className="text-sm text-muted-foreground">
-            Giải đáp nhanh về mua bán tài liệu số trên Salemylink
+            {t("home.faqSubtitle")}
           </p>
         </div>
       </div>
 
       <div className="rounded-2xl border border-border bg-surface px-5 py-2 sm:px-6">
         <Accordion type="single" collapsible className="w-full">
-          {HOME_FAQ_ITEMS.map((item, idx) => (
+          {localizedItems.map((item, idx) => (
             <AccordionItem
               key={item.question}
               value={`faq-${idx}`}

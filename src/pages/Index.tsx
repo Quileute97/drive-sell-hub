@@ -10,6 +10,7 @@ import { TrustSignals, type Testimonial, type TrustStats } from "@/components/Tr
 import { HomeFAQ } from "@/components/HomeFAQ";
 import type { ProductCardData } from "@/components/ProductCard";
 import type { SellerCardData } from "@/components/SellerCard";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface IndexProps {
   initialProducts?: ProductCardData[] | undefined;
@@ -32,12 +33,13 @@ const Index = ({
   initialTrustStats,
   initialTestimonials,
 }: IndexProps) => {
+  const { t } = useLanguage();
   return (
     <div className="min-h-screen bg-background">
       <SEO
-        title="Salemylink - Mua Bán Tài Liệu Số, Ebook & Khóa Học"
-        description="Marketplace mua bán tài liệu số, ebook, khóa học online qua Google Drive uy tín tại Việt Nam. Tải xuống tức thì, thanh toán PayOS an toàn."
-        keywords="bán sản phẩm digital, ebook việt nam, tài liệu digital, khóa học online, google drive, marketplace digital, mua bán ebook, tài liệu số, khóa học trực tuyến"
+        title={t("seo.homeTitle")}
+        description={t("seo.homeDesc")}
+        keywords={t("seo.siteKeywords")}
         url="https://salemylink.com/"
       />
       <Header />

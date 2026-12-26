@@ -5,6 +5,7 @@ import { FollowButton } from "@/components/FollowButton";
 import { getSellerSlug } from "@/lib/sellerUtils";
 import { fixVietnameseEncoding } from "@/lib/vietnameseText";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export interface SellerCardData {
   user_id: string;
@@ -41,7 +42,8 @@ export function SellerCard({
   seller: SellerCardData;
   className?: string;
 }) {
-  const sellerName = fixVietnameseEncoding(seller.full_name || "Người bán");
+  const { t } = useLanguage();
+  const sellerName = fixVietnameseEncoding(seller.full_name || t("product.seller"));
   const sellerHref = `/nguoi-ban/${getSellerSlug({
     full_name: sellerName,
     user_id: seller.user_id,
@@ -73,8 +75,10 @@ export function SellerCard({
             <VerifiedBadge verified={seller.is_verified} size="sm" />
           </div>
           <p className="mt-0.5 truncate text-xs text-muted-foreground">
-            {seller.is_verified ? "Đã xác minh · " : ""}
-            {formatMonthYear(seller.created_at)}
+            {seller.is_verified ? `${t("store.verified")} · ` : ""}
+            {seller.created_at && !Number.isNaN(new Date(seller.created_at).getTime())
+              ? formatMonthYear(seller.created_at)
+              : t("store.trustedShop")}
           </p>
         </div>
       </Link>
@@ -95,7 +99,7 @@ export function SellerCard({
 
       <div className="flex items-center justify-between gap-2 border-t border-border pt-2.5">
         <span className="whitespace-nowrap text-xs text-muted-foreground tabular-nums">
-          {seller.productsCount} SP · {ratingText} ★
+          {t("store.productsShort", { count: seller.productsCount })} · {ratingText} ★
         </span>
 
         <FollowButton

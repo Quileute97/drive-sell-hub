@@ -37,6 +37,8 @@ import {
   type ProductSortOption,
 } from "@/lib/productQuery";
 import { sanitizeImageArray, sanitizeImageUrl } from "@/lib/productImages";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { getLocalizedCategoryName } from "@/lib/i18n/helpers";
 
 interface CategoryInfo {
   id: string;
@@ -61,6 +63,7 @@ export default function Category({
   const { slug } = useParams();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+  const { t } = useLanguage();
 
   const [category, setCategory] = useState<CategoryInfo | null>(
     initialCategory || null
@@ -283,14 +286,14 @@ export default function Category({
       <Header />
 
       <main className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8">
-        <Breadcrumb items={[{ label: category.name }]} />
+        <Breadcrumb items={[{ label: getLocalizedCategoryName(category.slug, category.name, t) }]} />
 
         {/* Category Header Card */}
         <header className="mb-6 rounded-2xl border border-border bg-surface p-5 sm:p-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div className="space-y-1.5">
               <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                {category.name}
+                {getLocalizedCategoryName(category.slug, category.name, t)}
               </h1>
               {category.description && (
                 <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">
@@ -299,7 +302,7 @@ export default function Category({
               )}
             </div>
             <div className="shrink-0 rounded-full bg-secondary px-3.5 py-1.5 text-xs font-semibold text-primary tabular-nums">
-              {totalCount} sản phẩm
+              {t("home.productsCount", { count: totalCount })}
             </div>
           </div>
 
@@ -515,7 +518,7 @@ export default function Category({
                       className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-4 py-3"
                     >
                       <span className="text-xs sm:text-sm text-muted-foreground tabular-nums">
-                        Trang <strong>{filters.page}</strong> / {totalPages}
+                        {t("common.pageOf", { page: filters.page, total: totalPages })}
                       </span>
 
                       <div className="flex items-center gap-1.5">
@@ -523,13 +526,13 @@ export default function Category({
                           <Button variant="outline" size="sm" asChild className="h-11 sm:h-10 px-3">
                             <Link to={buildPageHref(Math.max(1, filters.page - 1))}>
                               <ChevronLeft className="h-4 w-4 mr-1" />
-                              <span>Trước</span>
+                              <span>{t("common.prev")}</span>
                             </Link>
                           </Button>
                         ) : (
                           <Button variant="outline" size="sm" disabled className="h-11 sm:h-10 px-3">
                             <ChevronLeft className="h-4 w-4 mr-1" />
-                            <span>Trước</span>
+                            <span>{t("common.prev")}</span>
                           </Button>
                         )}
 
@@ -567,13 +570,13 @@ export default function Category({
                         {filters.page < totalPages ? (
                           <Button variant="outline" size="sm" asChild className="h-11 sm:h-10 px-3">
                             <Link to={buildPageHref(Math.min(totalPages, filters.page + 1))}>
-                              <span>Sau</span>
+                              <span>{t("common.next")}</span>
                               <ChevronRight className="h-4 w-4 ml-1" />
                             </Link>
                           </Button>
                         ) : (
                           <Button variant="outline" size="sm" disabled className="h-11 sm:h-10 px-3">
-                            <span>Sau</span>
+                            <span>{t("common.next")}</span>
                             <ChevronRight className="h-4 w-4 ml-1" />
                           </Button>
                         )}

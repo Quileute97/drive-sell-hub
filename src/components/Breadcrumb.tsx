@@ -1,6 +1,7 @@
 import { Link } from "@/lib/router-compat";
 import { ChevronLeft, ChevronRight, Home } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export interface BreadcrumbItem {
   label: string;
@@ -13,16 +14,23 @@ interface BreadcrumbProps {
 }
 
 export const Breadcrumb = ({ items, className }: BreadcrumbProps) => {
-  // Prevent accidental duplicate "Trang chủ" entry if caller passes it
+  const { t } = useLanguage();
+  const homeLabel = t("nav.home");
+  // Prevent accidental duplicate "Trang chủ" / Home entry if caller passes it
   const normalizedItems = items.filter(
-    (item, idx) => !(idx === 0 && item.label.trim().toLowerCase() === "trang chủ")
+    (item, idx) =>
+      !(
+        idx === 0 &&
+        (item.label.trim().toLowerCase() === "trang chủ" ||
+          item.label.trim().toLowerCase() === homeLabel.toLowerCase())
+      )
   );
 
   const parentWithHref = [...normalizedItems]
     .reverse()
     .find((item) => Boolean(item.href));
   const mobileBackTarget = parentWithHref?.href || "/";
-  const mobileBackLabel = parentWithHref?.label || "Trang chủ";
+  const mobileBackLabel = parentWithHref?.label || homeLabel;
 
   return (
     <nav aria-label="Breadcrumb" className={cn("mb-5", className)}>
@@ -48,7 +56,7 @@ export const Breadcrumb = ({ items, className }: BreadcrumbProps) => {
             itemProp="item"
           >
             <Home className="h-3.5 w-3.5 shrink-0" />
-            <span itemProp="name">Trang chủ</span>
+            <span itemProp="name">{homeLabel}</span>
           </Link>
           <meta itemProp="position" content="1" />
         </li>

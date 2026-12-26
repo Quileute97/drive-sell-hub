@@ -42,6 +42,7 @@ import {
 } from "@/lib/sellerUtils";
 import { sanitizeImageArray, sanitizeImageUrl } from "@/lib/productImages";
 import { fixVietnameseEncoding } from "@/lib/vietnameseText";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface SellerStats {
   totalProducts: number;
@@ -137,6 +138,7 @@ export default function SellerProfile({
 }) {
   const { slug, sellerId } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
+  const { t, langMeta } = useLanguage();
   const sellerParam = decodeURIComponent((slug || sellerId || "").trim());
 
   const [seller, setSeller] = useState<SellerProfileData | null>(
@@ -345,10 +347,10 @@ export default function SellerProfile({
   }, [products, selectedTagKey, searchQuery, sortBy]);
 
   const formatJoinDate = (dateString?: string | null) => {
-    if (!dateString) return "Shop uy tín";
+    if (!dateString) return t("store.trustedShop");
     const d = new Date(dateString);
-    if (Number.isNaN(d.getTime())) return "Shop uy tín";
-    return d.toLocaleDateString("vi-VN", {
+    if (Number.isNaN(d.getTime())) return t("store.trustedShop");
+    return d.toLocaleDateString(langMeta.locale, {
       year: "numeric",
       month: "long",
     });
@@ -372,22 +374,22 @@ export default function SellerProfile({
     return (
       <div className="min-h-screen bg-background">
         <SEO
-          title="Không tìm thấy người bán"
-          description="Gian hàng này không tồn tại hoặc không còn hoạt động trên Salemylink."
+          title={t("store.sellerNotFound")}
+          description={t("store.sellerNotFoundDesc")}
           noindex
         />
         <Header />
         <main className="mx-auto max-w-[1280px] px-4 py-12 sm:px-6 lg:px-8">
           <ErrorState
-            title="Không tìm thấy người bán"
-            description="Gian hàng này không tồn tại hoặc không còn hoạt động trên Salemylink."
+            title={t("store.sellerNotFound")}
+            description={t("store.sellerNotFoundDesc")}
             action={
               <div className="flex flex-wrap justify-center gap-2">
                 <Button asChild>
-                  <Link to="/nguoi-ban">Xem tất cả người bán</Link>
+                  <Link to="/nguoi-ban">{t("store.viewAllSellers")}</Link>
                 </Button>
                 <Button variant="outline" asChild>
-                  <Link to="/">Về trang chủ</Link>
+                  <Link to="/">{t("common.backToHome")}</Link>
                 </Button>
               </div>
             }
@@ -432,12 +434,12 @@ export default function SellerProfile({
           items={
             selectedTagLabel
               ? [
-                  { label: "Người bán", href: "/nguoi-ban" },
+                  { label: t("nav.sellers"), href: "/nguoi-ban" },
                   { label: sellerName, href: `/nguoi-ban/${sellerSlug}` },
                   { label: `#${selectedTagLabel}` },
                 ]
               : [
-                  { label: "Người bán", href: "/nguoi-ban" },
+                  { label: t("nav.sellers"), href: "/nguoi-ban" },
                   { label: sellerName },
                 ]
           }
@@ -474,7 +476,7 @@ export default function SellerProfile({
                 <div className="mt-1 flex flex-wrap items-center gap-3 text-xs sm:text-sm text-muted-foreground">
                   <span className="inline-flex items-center gap-1.5">
                     <Calendar className="h-4 w-4 text-muted-foreground" />
-                    <span>Tham gia từ {formatJoinDate(seller.created_at)}</span>
+                    <span>{t("store.joinedSince", { date: formatJoinDate(seller.created_at) })}</span>
                   </span>
                 </div>
               </div>
@@ -490,7 +492,7 @@ export default function SellerProfile({
             <div className="min-w-0 rounded-xl border border-border bg-muted/40 p-3.5 text-center">
               <dt className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
                 <Package className="h-3.5 w-3.5 text-primary" />
-                <span>Sản phẩm</span>
+                <span>{t("store.statProducts")}</span>
               </dt>
               <dd className="mt-1 text-xl font-bold text-primary sm:text-2xl tabular-nums">
                 {stats.totalProducts}
@@ -500,7 +502,7 @@ export default function SellerProfile({
             <div className="min-w-0 rounded-xl border border-border bg-muted/40 p-3.5 text-center">
               <dt className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
                 <Star className="h-3.5 w-3.5 text-[var(--status-star)]" />
-                <span>Đánh giá TB</span>
+                <span>{t("store.statAvgRating")}</span>
               </dt>
               <dd className="mt-1 flex items-center justify-center gap-1 text-xl font-bold text-foreground sm:text-2xl tabular-nums">
                 <span>
@@ -515,20 +517,20 @@ export default function SellerProfile({
             <div className="min-w-0 rounded-xl border border-border bg-muted/40 p-3.5 text-center">
               <dt className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
                 <Download className="h-3.5 w-3.5 text-primary" />
-                <span>Lượt tải</span>
+                <span>{t("store.statDownloads")}</span>
               </dt>
               <dd className="mt-1 text-xl font-bold text-foreground sm:text-2xl tabular-nums">
-                {stats.totalDownloads.toLocaleString("vi-VN")}
+                {stats.totalDownloads.toLocaleString(langMeta.locale)}
               </dd>
             </div>
 
             <div className="min-w-0 rounded-xl border border-border bg-muted/40 p-3.5 text-center">
               <dt className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
                 <Eye className="h-3.5 w-3.5 text-primary" />
-                <span>Lượt xem</span>
+                <span>{t("store.statViews")}</span>
               </dt>
               <dd className="mt-1 text-xl font-bold text-foreground sm:text-2xl tabular-nums">
-                {stats.totalViews.toLocaleString("vi-VN")}
+                {stats.totalViews.toLocaleString(langMeta.locale)}
               </dd>
             </div>
           </dl>
@@ -547,10 +549,10 @@ export default function SellerProfile({
                   id="store-tags-heading"
                   className="text-sm font-semibold text-foreground sm:text-base"
                 >
-                  Chủ đề &amp; Tags của cửa hàng
+                  {t("store.storeTagsTitle")}
                 </h2>
                 <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-medium text-muted-foreground tabular-nums">
-                  {storeTags.length} tag
+                  {t("store.tagsCount", { count: storeTags.length })}
                 </span>
               </div>
 
@@ -563,7 +565,7 @@ export default function SellerProfile({
                   className="h-8 gap-1 px-2.5 text-xs text-muted-foreground hover:text-foreground"
                 >
                   <X className="h-3.5 w-3.5" />
-                  <span>Bỏ lọc tag</span>
+                  <span>{t("store.clearTagFilter")}</span>
                 </Button>
               )}
             </div>
@@ -579,7 +581,7 @@ export default function SellerProfile({
                     : "border-border bg-background/60 text-foreground hover:border-primary/40 hover:bg-button-hover hover:text-primary"
                 }`}
               >
-                <span>Tất cả</span>
+                <span>{t("store.all")}</span>
                 <span
                   className={`tabular-nums text-[11px] ${
                     !selectedTagKey
@@ -627,13 +629,13 @@ export default function SellerProfile({
                 >
                   {showAllTags ? (
                     <>
-                      <span>Thu gọn</span>
+                      <span>{t("store.collapse")}</span>
                       <ChevronUp className="h-3.5 w-3.5" />
                     </>
                   ) : (
                     <>
                       <span>
-                        +{storeTags.length - DEFAULT_VISIBLE_TAGS} tag khác
+                        {t("store.moreTags", { count: storeTags.length - DEFAULT_VISIBLE_TAGS })}
                       </span>
                       <ChevronDown className="h-3.5 w-3.5" />
                     </>
@@ -645,21 +647,16 @@ export default function SellerProfile({
             {selectedTagLabel && (
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2.5 text-xs text-muted-foreground">
                 <span>
-                  Đang xem{" "}
-                  <strong className="font-semibold text-foreground tabular-nums">
-                    {filteredAndSortedProducts.length}
-                  </strong>{" "}
-                  tài liệu có tag{" "}
-                  <strong className="font-semibold text-primary">
-                    #{selectedTagLabel}
-                  </strong>{" "}
-                  trong cửa hàng này.
+                  {t("store.filteringByTag", {
+                    count: filteredAndSortedProducts.length,
+                    tag: selectedTagLabel,
+                  })}
                 </span>
                 <Link
                   to={`/tag/${encodeURIComponent(selectedTagLabel)}`}
                   className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
                 >
-                  <span>Xem thêm #{selectedTagLabel} trên toàn sàn</span>
+                  <span>{t("store.viewTagSitewide", { tag: selectedTagLabel })}</span>
                   <ExternalLink className="h-3 w-3" />
                 </Link>
               </div>
@@ -677,8 +674,8 @@ export default function SellerProfile({
               <Store className="h-5 w-5 shrink-0 text-primary" />
               <span className="min-w-0 break-words">
                 {selectedTagLabel
-                  ? `Tag #${selectedTagLabel} (${filteredAndSortedProducts.length})`
-                  : `Sản phẩm của ${sellerName} (${filteredAndSortedProducts.length})`}
+                  ? `#${selectedTagLabel} (${filteredAndSortedProducts.length})`
+                  : `${t("store.productsOf", { name: sellerName })} (${filteredAndSortedProducts.length})`}
               </span>
             </h2>
 
@@ -690,15 +687,15 @@ export default function SellerProfile({
                     type="search"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Tìm tài liệu trong cửa hàng..."
-                    aria-label="Tìm tài liệu trong cửa hàng"
+                    placeholder={t("store.searchInStore")}
+                    aria-label={t("store.searchInStore")}
                     className="h-11 pl-9 pr-8 text-sm sm:h-10"
                   />
                   {searchQuery && (
                     <button
                       type="button"
                       onClick={() => setSearchQuery("")}
-                      aria-label="Xóa từ khóa tìm kiếm"
+                      aria-label={t("store.clearSearch")}
                       className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                     >
                       <X className="h-4 w-4" />
@@ -714,15 +711,15 @@ export default function SellerProfile({
                     }
                   >
                     <SelectTrigger
-                      aria-label="Sắp xếp sản phẩm"
+                      aria-label={t("store.sortLabel")}
                       className="h-11 w-full sm:h-10 sm:w-[175px]"
                     >
-                      <SelectValue placeholder="Sắp xếp" />
+                      <SelectValue placeholder={t("common.sort")} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="popular">Tải nhiều nhất</SelectItem>
-                      <SelectItem value="newest">Mới nhất</SelectItem>
-                      <SelectItem value="rating">Đánh giá cao</SelectItem>
+                      <SelectItem value="popular">{t("store.sortPopular")}</SelectItem>
+                      <SelectItem value="newest">{t("store.sortNewest")}</SelectItem>
+                      <SelectItem value="rating">{t("store.sortRating")}</SelectItem>
                     </SelectContent>
                   </Select>
                 )}
@@ -733,28 +730,26 @@ export default function SellerProfile({
           {products.length === 0 ? (
             <EmptyState
               icon={Package}
-              title="Gian hàng chưa có sản phẩm nào"
-              description="Người bán hiện chưa đăng bán tài liệu công khai nào."
+              title={t("store.emptyStoreTitle")}
+              description={t("store.emptyStoreDesc")}
               action={
                 <Button variant="outline" asChild>
-                  <Link to="/search">Khám phá tài liệu khác</Link>
+                  <Link to="/search">{t("store.exploreOtherDocs")}</Link>
                 </Button>
               }
             />
           ) : filteredAndSortedProducts.length === 0 ? (
             <EmptyState
               icon={Tag}
-              title="Không tìm thấy tài liệu phù hợp"
+              title={t("store.noMatchingDocsTitle")}
               description={
                 selectedTagLabel
-                  ? `Không có tài liệu nào khớp với tag #${selectedTagLabel}${
-                      searchQuery.trim() ? ` và từ khóa "${searchQuery.trim()}"` : ""
-                    } trong cửa hàng này.`
-                  : `Không có tài liệu nào khớp với từ khóa "${searchQuery.trim()}" trong cửa hàng này.`
+                  ? t("store.noMatchingDocsTagDesc", { tag: selectedTagLabel })
+                  : t("store.noMatchingDocsSearchDesc", { query: searchQuery.trim() })
               }
               action={
                 <Button variant="outline" onClick={clearAllFilters}>
-                  Xem tất cả sản phẩm của cửa hàng
+                  {t("store.viewAllStoreProducts")}
                 </Button>
               }
             />
@@ -798,7 +793,7 @@ export default function SellerProfile({
                     className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-4 py-3"
                   >
                     <span className="text-xs sm:text-sm text-muted-foreground tabular-nums">
-                      Trang <strong>{safePage}</strong> / {totalPages}
+                      {t("common.pageOf", { page: safePage, total: totalPages })}
                     </span>
 
                     <div className="flex items-center gap-1.5">
@@ -806,13 +801,13 @@ export default function SellerProfile({
                         <Button variant="outline" size="sm" asChild className="h-10 px-3">
                           <Link to={buildSellerPageHref(safePage - 1)}>
                             <ChevronLeft className="h-4 w-4 mr-1" />
-                            <span>Trước</span>
+                            <span>{t("common.prev")}</span>
                           </Link>
                         </Button>
                       ) : (
                         <Button variant="outline" size="sm" disabled className="h-10 px-3">
                           <ChevronLeft className="h-4 w-4 mr-1" />
-                          <span>Trước</span>
+                          <span>{t("common.prev")}</span>
                         </Button>
                       )}
 
@@ -850,13 +845,13 @@ export default function SellerProfile({
                       {safePage < totalPages ? (
                         <Button variant="outline" size="sm" asChild className="h-10 px-3">
                           <Link to={buildSellerPageHref(safePage + 1)}>
-                            <span>Sau</span>
+                            <span>{t("common.next")}</span>
                             <ChevronRight className="h-4 w-4 ml-1" />
                           </Link>
                         </Button>
                       ) : (
                         <Button variant="outline" size="sm" disabled className="h-10 px-3">
-                          <span>Sau</span>
+                          <span>{t("common.next")}</span>
                           <ChevronRight className="h-4 w-4 ml-1" />
                         </Button>
                       )}

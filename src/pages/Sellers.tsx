@@ -8,12 +8,14 @@ import { SellerCard, type SellerCardData } from "@/components/SellerCard";
 import { EmptyState } from "@/components/States";
 import { Skeleton } from "@/components/ui/skeleton";
 import { supabase } from "@/integrations/supabase/client";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function Sellers({
   initialSellers,
 }: {
   initialSellers?: SellerCardData[];
 }) {
+  const { t } = useLanguage();
   const [sellers, setSellers] = useState<SellerCardData[]>(
     initialSellers || []
   );
@@ -134,15 +136,15 @@ export default function Sellers({
   return (
     <div className="min-h-screen bg-background">
       <SEO
-        title="Người bán sản phẩm Digital uy tín | Salemylink.com"
-        description={`Khám phá ${sellers.length}+ người bán uy tín trên Salemylink.com. Mua ebook, tài liệu, khóa học online từ các seller được xác minh với đánh giá cao.`}
-        keywords="người bán digital, seller uy tín, bán ebook, bán tài liệu, bán khóa học, salemylink sellers, người bán sản phẩm số"
+        title={t("seo.sellersTitle")}
+        description={t("seo.sellersDesc")}
+        keywords={t("seo.siteKeywords")}
         url={pageUrl}
       />
       <Header />
 
       <main className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8 space-y-6">
-        <Breadcrumb items={[{ label: "Người bán" }]} />
+        <Breadcrumb items={[{ label: t("nav.sellers") }]} />
 
         {/* Page Header */}
         <header className="rounded-2xl border border-border bg-surface p-5 sm:p-7">
@@ -150,20 +152,19 @@ export default function Sellers({
             <div>
               <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
                 <Store className="h-3.5 w-3.5" />
-                <span>Cộng đồng tác giả &amp; Shop uy tín</span>
+                <span>{t("store.sellersPageBadge")}</span>
               </div>
               <h1 className="mt-1 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                Người bán trên Salemylink
+                {t("store.sellersPageTitle")}
               </h1>
               <p className="mt-1 max-w-2xl text-pretty text-sm text-muted-foreground sm:text-base">
-                Khám phá các người bán chất lượng với kho tài liệu, ebook,
-                template được cộng đồng đánh giá cao.
+                {t("store.sellersPageSubtitle")}
               </p>
             </div>
             {!loading && (
               <div className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-secondary px-3.5 py-1.5 text-xs font-semibold text-primary tabular-nums">
                 <Users className="h-4 w-4" />
-                <span>{sellers.length} người bán</span>
+                <span>{t("store.sellersCount", { count: sellers.length })}</span>
               </div>
             )}
           </div>
@@ -191,12 +192,12 @@ export default function Sellers({
         ) : sellers.length === 0 ? (
           <EmptyState
             icon={Users}
-            title="Chưa có người bán nào trên nền tảng"
-            description="Hãy quay lại sau để khám phá các người bán nổi bật."
+            title={t("store.noSellersTitle")}
+            description={t("store.noSellersDesc")}
           />
         ) : (
           <section
-            aria-label="Danh sách người bán"
+            aria-label={t("nav.sellers")}
             className="grid gap-3.5 sm:gap-4 md:grid-cols-2 lg:grid-cols-3"
           >
             {sellers.map((seller) => (
@@ -207,39 +208,38 @@ export default function Sellers({
 
         {/* Trust Highlights */}
         <section
-          aria-label="Cam kết từ người bán"
+          aria-label={t("store.whyBuyFromSellers")}
           className="rounded-2xl border border-border bg-surface p-5 sm:p-7"
         >
           <h2 className="mb-5 text-lg font-bold tracking-tight text-foreground sm:text-xl">
-            Tại sao nên mua từ người bán trên Salemylink?
+            {t("store.whyBuyFromSellers")}
           </h2>
           <div className="grid gap-4 md:grid-cols-3">
             <div className="rounded-xl border border-border bg-muted/40 p-4">
               <ShieldCheck className="mb-2.5 h-5 w-5 text-primary" />
               <h3 className="text-sm font-semibold text-foreground">
-                An toàn &amp; Bảo mật
+                {t("store.safeSecurityTitle")}
               </h3>
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                Thanh toán qua cổng PayOS uy tín, bảo vệ thông tin khách hàng.
+                {t("store.safeSecurityDesc")}
               </p>
             </div>
             <div className="rounded-xl border border-border bg-muted/40 p-4">
               <Zap className="mb-2.5 h-5 w-5 text-accent" />
               <h3 className="text-sm font-semibold text-foreground">
-                Giao hàng tức thì
+                {t("store.instantDeliveryTitle")}
               </h3>
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                Nhận link Google Drive ngay lập tức sau khi thanh toán thành công.
+                {t("store.instantDeliveryDesc")}
               </p>
             </div>
             <div className="rounded-xl border border-border bg-muted/40 p-4">
               <Star className="mb-2.5 h-5 w-5 text-[var(--status-star)]" />
               <h3 className="text-sm font-semibold text-foreground">
-                Chất lượng kiểm chứng
+                {t("store.verifiedQualityTitle")}
               </h3>
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                Đánh giá minh bạch từ người mua thực tế giúp bạn chọn tài liệu
-                chuẩn.
+                {t("store.verifiedQualityDesc")}
               </p>
             </div>
           </div>

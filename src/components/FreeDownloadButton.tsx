@@ -4,6 +4,7 @@ import { Download } from "lucide-react";
 import { Button, type ButtonProps } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface FreeDownloadButtonProps extends Omit<ButtonProps, "onClick"> {
   downloadUrl: string | null;
@@ -21,6 +22,7 @@ export const FreeDownloadButton = ({
   disabled,
   ...props
 }: FreeDownloadButtonProps) => {
+  const { t } = useLanguage();
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
   const isCounting = secondsLeft !== null && secondsLeft > 0;
   const isUnlocked = secondsLeft === 0;
@@ -48,10 +50,10 @@ export const FreeDownloadButton = ({
   }, [countdownSeconds, secondsLeft]);
 
   const buttonLabel = isCounting
-    ? `Vui lòng chờ ${secondsLeft}s`
+    ? t("product.waitSeconds", { seconds: secondsLeft })
     : isUnlocked
-      ? "Tải tài liệu ngay"
-      : `Tải miễn phí sau ${countdownSeconds}s`;
+      ? t("product.downloadNow")
+      : t("product.freeDownloadAfter", { seconds: countdownSeconds });
 
   const handleClick: NonNullable<ButtonProps["onClick"]> = (event) => {
     onClick?.(event);
@@ -90,8 +92,8 @@ export const FreeDownloadButton = ({
           <Progress value={progressValue} className="h-2" aria-hidden="true" />
           <p className="text-center text-xs text-muted-foreground">
             {isUnlocked
-              ? "Đã sẵn sàng tải xuống."
-              : "Hết 60 giây, bấm lại để mở link tải."}
+              ? t("product.readyToDownload")
+              : t("product.waitHint", { seconds: countdownSeconds })}
           </p>
         </div>
       )}

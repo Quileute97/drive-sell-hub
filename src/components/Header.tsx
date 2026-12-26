@@ -207,7 +207,7 @@ export const Header = () => {
                     className="flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-foreground hover:bg-muted"
                   >
                     <Compass className="h-4 w-4 text-primary" />
-                    <span>Khám phá tài liệu</span>
+                    <span>{t("hero.exploreCta")}</span>
                   </Link>
                   <Link
                     to="/nguoi-ban"
@@ -272,7 +272,7 @@ export const Header = () => {
                     className="flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-sky-700 hover:bg-sky-50"
                   >
                     <TelegramIcon className="h-4 w-4" />
-                    <span>Group Telegram cộng đồng</span>
+                    <span>{t("nav.telegramCommunity")}</span>
                   </a>
                 </nav>
 
@@ -356,7 +356,7 @@ export const Header = () => {
               to="/search"
               className="inline-flex h-10 items-center rounded-lg px-2.5 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors whitespace-nowrap"
             >
-              Khám phá
+              {t("nav.explore")}
             </Link>
             <Link
               to="/nguoi-ban"

@@ -21,12 +21,14 @@ import { Link, useParams } from "@/lib/router-compat";
 import { getTagSeo, hasTagOverride } from "@/data/seoOverrides";
 import { sanitizeImageArray, sanitizeImageUrl } from "@/lib/productImages";
 import { fixVietnameseEncoding } from "@/lib/vietnameseText";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function TagProducts({
   initialProducts,
 }: {
   initialProducts?: ProductCardData[];
 }) {
+  const { t } = useLanguage();
   const { tag } = useParams<{ tag: string }>();
   const decodedTag = decodeURIComponent(tag || "");
   const [products, setProducts] = useState<ProductCardData[]>(
@@ -184,35 +186,35 @@ export default function TagProducts({
             <div>
               <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
                 <Tag className="h-3.5 w-3.5" />
-                <span>Chủ đề / Từ khóa</span>
+                <span>{t("tag.titlePrefix")}</span>
               </div>
               <h1 className="mt-1 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
                 #{decodedTag}
               </h1>
               <p className="mt-1 text-sm text-muted-foreground tabular-nums">
                 {loading
-                  ? "Đang tải..."
-                  : `${products.length} tài liệu được gắn tag "${decodedTag}"`}
+                  ? t("common.loading")
+                  : t("tag.productsFound", { count: products.length })}
               </p>
             </div>
 
             <div className="flex items-center gap-2 w-full sm:w-auto">
               <span className="text-xs font-medium text-muted-foreground shrink-0">
-                Sắp xếp:
+                {t("common.sort")}:
               </span>
               <Select value={sortBy} onValueChange={setSortBy}>
                 <SelectTrigger
-                  aria-label="Sắp xếp sản phẩm theo tiêu chí"
+                  aria-label={t("store.sortLabel")}
                   className="h-12 sm:h-10 w-full sm:w-[180px]"
                 >
-                  <SelectValue placeholder="Sắp xếp" />
+                  <SelectValue placeholder={t("common.sort")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="newest">Mới nhất</SelectItem>
-                  <SelectItem value="popular">Phổ biến nhất</SelectItem>
-                  <SelectItem value="price_asc">Giá tăng dần</SelectItem>
-                  <SelectItem value="price_desc">Giá giảm dần</SelectItem>
-                  <SelectItem value="rating">Đánh giá cao</SelectItem>
+                  <SelectItem value="newest">{t("store.sortNewest")}</SelectItem>
+                  <SelectItem value="popular">{t("store.sortPopular")}</SelectItem>
+                  <SelectItem value="price_asc">{t("store.sortPriceAsc")}</SelectItem>
+                  <SelectItem value="price_desc">{t("store.sortPriceDesc")}</SelectItem>
+                  <SelectItem value="rating">{t("store.sortRating")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -221,16 +223,16 @@ export default function TagProducts({
           {relatedTags.length > 0 && (
             <div className="mt-4 border-t border-border pt-3">
               <span className="mb-2 block text-xs font-medium text-muted-foreground">
-                Tags liên quan:
+                {t("tag.relatedTags")}:
               </span>
               <div className="flex flex-wrap gap-1.5">
-                {relatedTags.map((t) => (
+                {relatedTags.map((relTag) => (
                   <Link
-                    key={t}
-                    to={`/tag/${encodeURIComponent(t)}`}
+                    key={relTag}
+                    to={`/tag/${encodeURIComponent(relTag)}`}
                     className="inline-flex min-h-11 sm:min-h-8 items-center rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-foreground hover:bg-button-hover hover:text-primary transition-colors"
                   >
-                    #{t}
+                    #{relTag}
                   </Link>
                 ))}
               </div>
@@ -240,15 +242,15 @@ export default function TagProducts({
 
         {/* Products Grid */}
         {loading ? (
-          <ProductGridSkeleton count={6} />
+          <ProductGridSkeleton count={8} />
         ) : products.length === 0 ? (
           <EmptyState
             icon={Tag}
-            title="Không tìm thấy sản phẩm"
-            description={`Chưa có sản phẩm nào với tag "${decodedTag}". Thử khám phá từ khóa khác nhé.`}
+            title={t("tag.noProductsTitle")}
+            description={t("tag.noProductsDesc", { tag: decodedTag })}
             action={
               <Button asChild>
-                <Link to="/search">Khám phá tài liệu khác</Link>
+                <Link to="/search">{t("store.exploreOtherDocs")}</Link>
               </Button>
             }
           />

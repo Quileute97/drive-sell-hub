@@ -14,6 +14,8 @@ import {
 import { getSellerSlug } from "@/lib/sellerUtils";
 import { fixVietnameseEncoding } from "@/lib/vietnameseText";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { getLocalizedCategoryName, getLocalizedDocLanguage } from "@/lib/i18n/helpers";
 
 export interface ProductCardData {
   id: string;
@@ -71,6 +73,7 @@ export const ProductCard = ({
 }: ProductCardProps) => {
   const { openQuickView } = useQuickView();
   const { addToCart } = useCart();
+  const { t } = useLanguage();
 
   const isFree = isFreeProduct(product.price);
   const title = fixVietnameseEncoding(product.title);
@@ -82,8 +85,8 @@ export const ProductCard = ({
 
   const formatLabel = (product.file_format || "PDF").toUpperCase();
   const langCode = inferProductLanguage(product);
-  const langLabel = SHORT_LANG_LABELS[langCode] || "Tiếng Việt";
-  const sellerName = fixVietnameseEncoding(product.profiles?.full_name || "Người bán");
+  const langLabel = getLocalizedDocLanguage(langCode, t);
+  const sellerName = fixVietnameseEncoding(product.profiles?.full_name || t("product.seller"));
   const sellerId = product.profiles?.user_id || product.seller_id || "";
   const sellerHref = sellerId
     ? `/nguoi-ban/${getSellerSlug({ full_name: sellerName, user_id: sellerId })}`
@@ -124,7 +127,7 @@ export const ProductCard = ({
           </span>
         ) : product.read_only ? (
           <span className="pointer-events-none absolute left-2 top-2 sm:left-2.5 sm:top-2.5 inline-flex h-5 sm:h-6 items-center rounded-full border border-emerald-500/40 bg-white/95 px-2 text-[11px] sm:text-xs font-semibold text-emerald-700 shadow-sm backdrop-blur-xs">
-            Đọc online
+            {t("product.readOnline")}
           </span>
         ) : null}
 
@@ -136,7 +139,9 @@ export const ProductCard = ({
         <div className="mb-1 flex flex-wrap items-center gap-1 overflow-hidden">
           {!hideCategory && product.categories && (
             <span className="inline-flex h-5 max-w-[65%] items-center truncate rounded-full bg-secondary px-2 text-[11px] font-medium text-foreground">
-              <span className="truncate">{product.categories.name}</span>
+              <span className="truncate">
+                {getLocalizedCategoryName(product.categories.slug, product.categories.name, t)}
+              </span>
             </span>
           )}
           <span className="inline-flex h-5 shrink-0 items-center rounded-full bg-muted px-1.5 text-[10px] sm:text-[11px] font-semibold text-muted-foreground">
@@ -173,11 +178,11 @@ export const ProductCard = ({
               </span>
             </div>
           ) : (
-            <span className="truncate">Mới đăng</span>
+            <span className="truncate">{t("product.newListing")}</span>
           )}
           {(product.download_count ?? 0) > 0 && (
             <span className="shrink-0 tabular-nums">
-              {product.download_count} tải
+              {product.download_count} {t("product.downloadsShort")}
             </span>
           )}
         </div>
@@ -200,7 +205,7 @@ export const ProductCard = ({
           <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
             <div className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
               <span className="whitespace-nowrap text-sm sm:text-[15px] font-bold text-primary tabular-nums">
-                {isFree ? "Miễn phí" : formatMoneyVnd(product.price)}
+                {isFree ? t("product.free") : formatMoneyVnd(product.price)}
               </span>
               {discount > 0 && product.original_price && (
                 <span className="whitespace-nowrap text-[11px] sm:text-xs text-muted-foreground line-through tabular-nums">
@@ -223,8 +228,8 @@ export const ProductCard = ({
                 className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-lg sm:rounded-xl bg-primary px-2 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary-hover sm:min-h-9 sm:px-3"
               >
                 <ShoppingCart className="h-3.5 w-3.5 shrink-0" />
-                <span className="hidden min-[375px]:inline truncate">Thêm giỏ</span>
-                <span className="min-[375px]:hidden">Thêm</span>
+                <span className="hidden min-[375px]:inline truncate">{t("product.addToCart")}</span>
+                <span className="min-[375px]:hidden">{t("product.addShort")}</span>
               </button>
             )}
 
@@ -236,7 +241,7 @@ export const ProductCard = ({
                 openQuickView(product);
               }}
               aria-haspopup="dialog"
-              aria-label={`Xem nhanh ${title}`}
+              aria-label={`${t("product.quickView")} ${title}`}
               className={cn(
                 "inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg sm:rounded-xl border border-border-strong bg-surface px-2 text-xs font-medium text-foreground transition-colors hover:bg-button-hover sm:min-h-9",
                 isFree || product.read_only ? "w-full" : "w-10 sm:w-auto sm:px-2.5"
@@ -244,7 +249,7 @@ export const ProductCard = ({
             >
               <Eye className="h-3.5 w-3.5 shrink-0" />
               <span className={isFree || product.read_only ? "inline" : "sr-only sm:not-sr-only"}>
-                {isFree && !product.read_only ? "Xem & tải" : "Xem nhanh"}
+                {isFree && !product.read_only ? t("product.viewAndDownload") : t("product.quickView")}
               </span>
             </button>
           </div>
